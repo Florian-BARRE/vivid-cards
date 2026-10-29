@@ -1,0 +1,34 @@
+# Energy badges
+
+<p><img src="../assets/cards/energy-badges.png" alt="Energy badges" width="440" /></p>
+
+- **`vivid-bill-badge`**: the estimated bill; its ring goes round with the
+  billing cycle and its color tells the gap with the previous bill.
+- **`vivid-tariff-badge`**: off-peak or peak hours right now, and the time
+  left. Needs only `off_peak_hours`; `icon` for peak hours, `icon_off` for
+  off-peak hours.
+- **`vivid-energy-badge`**: the last day read in kWh, colored against the
+  mean of the week, with its trend.
+- **`vivid-power-badge`** with `cost: month` or `cost: hour` and a
+  `tariff`: what the power costs at this pace, over 30 days at the day's
+  mean price, or per hour at the price of the moment (see
+  [status badges](status-badges.md#vivid-power-badge)).
+
+```yaml
+badges:
+  - type: custom:vivid-bill-badge
+    tariff:
+      {
+        peak: 0.25,
+        off_peak: 0.15,
+        off_peak_hours: ['01:20-06:20'],
+        subscription: 15,
+        billing_day: 5,
+      }
+    tap_action: { action: navigate, navigation_path: /energy-home/electricity }
+  - type: custom:vivid-tariff-badge
+    tariff: { off_peak_hours: ['01:20-06:20', '13:40-16:40'] }
+```
+
+They take `tariff`, `energy`, `cost` like the [electricity cards](../guides/electricity.md),
+and `look`, `tap_action`, `hold_action` like the other badges.
