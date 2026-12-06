@@ -31,6 +31,9 @@ A tap on the name opens the box's details.
 
 ## Configuration
 
+In the visual editor, pick the box, then set the inputs of the menu under
+**HDMI inputs** (tap one: name, icon, hidden).
+
 ```yaml
 type: custom:vivid-pi-card
 name: Ambilight

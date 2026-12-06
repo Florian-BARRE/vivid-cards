@@ -11,9 +11,15 @@ import { glowVars } from '../../core/glow';
 import type { HomeAssistant, LovelaceGridOptions } from '../../core/hass-types';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
 import { formEditor, type FormField } from '../../core/vivid-form-editor';
+import { editorText } from '../../i18n/editor';
 import { localize, type StringKey } from '../../i18n';
 import { VividAmbilightRail } from '../led-group/vivid-ambilight-rail';
-import { resolveAmbilightConfig, type AmbilightCardConfig } from './config';
+import {
+  resolveAmbilightConfig,
+  type AmbilightCardConfig,
+  type AmbilightInputConfig,
+} from './config';
+import './vivid-hdmi-inputs-editor';
 import { VividAmbilightCard } from './vivid-ambilight-card';
 import type { AmbilightPane } from './vivid-ambilight-details';
 
@@ -27,10 +33,27 @@ const BOX_FIELDS: FormField[] = [
   { name: 'name', label: 'name', selector: { text: {} } },
 ];
 
-function boxEditor(): HTMLElement {
+/**
+ * Editor of the box cards. With `inputs`, the HDMI inputs follow the form:
+ * tap one to set its name, icon, or hide it (as on the Ambilight card).
+ */
+function boxEditor(options: { inputs?: boolean } = {}): HTMLElement {
   return formEditor({
     fields: BOX_FIELDS,
     validate: (config) => resolveAmbilightConfig(config as AmbilightCardConfig),
+    extra: options.inputs
+      ? (hass, config, apply) =>
+          html`<div class="extra-title">${editorText(hass, 'amb_inputs')}</div>
+            <vivid-hdmi-inputs-editor
+              .hass=${hass}
+              .inputs=${config.inputs as (string | AmbilightInputConfig)[] | undefined}
+              @inputs-changed=${(event: CustomEvent<{ inputs?: AmbilightInputConfig[] }>) => {
+                event.stopPropagation();
+                // An undefined value removes the option from the YAML.
+                apply({ inputs: event.detail.inputs });
+              }}
+            ></vivid-hdmi-inputs-editor>`
+      : undefined,
   });
 }
 
@@ -106,6 +129,10 @@ export class VividFanCard extends VividBoxPaneCard {
 export class VividHdmiCard extends VividBoxPaneCard {
   protected readonly pane = 'inputs';
   protected readonly heading = 'focus_hdmi';
+
+  static override getConfigElement(): HTMLElement {
+    return boxEditor({ inputs: true });
+  }
 }
 
 /**
@@ -137,7 +164,7 @@ export class VividPiCard extends VividAmbilightRail {
   ];
 
   static override getConfigElement(): HTMLElement {
-    return boxEditor();
+    return boxEditor({ inputs: true });
   }
 
   static override getStubConfig(hass?: HomeAssistant): Partial<AmbilightCardConfig> {
