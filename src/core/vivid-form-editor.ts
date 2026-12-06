@@ -72,6 +72,12 @@ export class VividFormEditor extends LitElement {
       :host {
         display: block;
       }
+      .extra-title {
+        margin: 18px 0 8px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--primary-text-color);
+      }
       .error {
         margin-top: 8px;
         color: var(--error-color, #db4437);

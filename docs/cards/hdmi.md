@@ -18,6 +18,10 @@ the original remote lights up too.
 
 ## Configuration
 
+Everything is set in the visual editor: pick the box, then, under
+**HDMI inputs**, tap an input to give it a name and an icon, or hide it.
+The YAML it writes:
+
 ```yaml
 type: custom:vivid-hdmi-card
 inputs:
