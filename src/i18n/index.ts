@@ -410,6 +410,7 @@ const en = {
   energy_subscription: 'Subscription',
   energy_no_source: 'No energy source: set "energy", or add the grid to the Energy dashboard.',
   energy_no_data: 'No data yet',
+  energy_failed: 'Home Assistant did not return the energy data.',
   energy_loading: 'Loading…',
   energy_expand: 'Show the details',
   energy_collapse: 'Fold',
@@ -1010,6 +1011,7 @@ const fr: Strings = {
   energy_no_source:
     'Aucune source d’énergie : renseigne « energy », ou ajoute le réseau au tableau Énergie.',
   energy_no_data: 'Pas encore de données',
+  energy_failed: 'Home Assistant n’a pas renvoyé les données d’énergie.',
   energy_loading: 'Chargement…',
   energy_expand: 'Déplier',
   energy_collapse: 'Replier',

@@ -1,4 +1,5 @@
 import type { HomeAssistant } from './hass-types';
+import { requestHass } from './request';
 
 /** Compressed state of `history/history_during_period` (times in seconds). */
 interface CompressedState {
@@ -24,7 +25,7 @@ export async function fetchHistory(
   end: number,
 ): Promise<HistorySeries> {
   if (!hass.callWS || entityIds.length === 0) return {};
-  const result = await hass.callWS<Record<string, CompressedState[]>>({
+  const result = await requestHass<Record<string, CompressedState[]>>(hass, {
     type: 'history/history_during_period',
     start_time: new Date(start).toISOString(),
     end_time: new Date(end).toISOString(),
@@ -63,7 +64,7 @@ export async function fetchStates(
   end: number,
 ): Promise<Record<string, StateChange[]>> {
   if (!hass.callWS || entityIds.length === 0) return {};
-  const result = await hass.callWS<Record<string, CompressedState[]>>({
+  const result = await requestHass<Record<string, CompressedState[]>>(hass, {
     type: 'history/history_during_period',
     start_time: new Date(start).toISOString(),
     end_time: new Date(end).toISOString(),
@@ -207,7 +208,7 @@ export async function fetchStatistics(
   end: number,
 ): Promise<HistorySeries> {
   if (!hass.callWS || entityIds.length === 0) return {};
-  const result = await hass.callWS<Record<string, StatisticValue[]>>({
+  const result = await requestHass<Record<string, StatisticValue[]>>(hass, {
     type: 'recorder/statistics_during_period',
     start_time: new Date(start).toISOString(),
     end_time: new Date(end).toISOString(),

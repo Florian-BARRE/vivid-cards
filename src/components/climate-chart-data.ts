@@ -2,6 +2,7 @@ import { fetchHistory } from '../core/history';
 import type { HomeAssistant } from '../core/hass-types';
 import type { ClimateRange } from './vivid-climate-chart';
 import { DAY, HOUR, RANGE_SPECS, type ClimateSample } from './climate-chart-model';
+import { requestHass } from '../core/request';
 
 /** Samples per entity, oldest first. */
 export type ClimateSeries = Record<string, ClimateSample[]>;
@@ -30,7 +31,7 @@ export async function fetchClimateStatistics(
   end: number,
 ): Promise<ClimateSeries> {
   if (!hass.callWS || entityIds.length === 0) return {};
-  const result = await hass.callWS<Record<string, StatisticValue[]>>({
+  const result = await requestHass<Record<string, StatisticValue[]>>(hass, {
     type: 'recorder/statistics_during_period',
     start_time: new Date(start).toISOString(),
     end_time: new Date(end).toISOString(),
