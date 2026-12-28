@@ -24,7 +24,7 @@ export interface InvoiceConfig {
 
 const NUMBERS = ['total', 'kwh', 'peak_kwh', 'off_peak_kwh', 'subscription'] as const;
 
-/** The day after a date (`2026-10-11` → `2026-10-12`). */
+/** The day after a date (`2026-01-31` → `2026-02-01`). */
 function nextDay(date: string): string {
   const value = new Date(`${date}T12:00:00Z`);
   value.setUTCDate(value.getUTCDate() + 1);

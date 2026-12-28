@@ -94,10 +94,10 @@ describe('invoices', () => {
     expect(nextInvoice([])).toEqual({});
     expect(
       nextInvoice([
-        { from: '2026-09-12', to: '2026-10-11' },
-        { from: '2026-09-02', to: '2026-09-11' },
+        { from: '2026-09-05', to: '2026-10-04' },
+        { from: '2026-08-20', to: '2026-09-04' },
       ]),
-    ).toEqual({ from: '2026-10-12' });
+    ).toEqual({ from: '2026-10-05' });
     expect(nextInvoice([{ from: '2026-12-01', to: '2026-12-31' }])).toEqual({ from: '2027-01-01' });
   });
 });

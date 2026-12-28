@@ -22,34 +22,34 @@ const fail = (message: string): never => {
 
 const TARIFF: Tariff = resolveTariff(
   {
-    peak: 0.1787,
-    off_peak: 0.1344,
-    off_peak_hours: ['00:36-05:36', '14:06-17:06'],
-    subscription: 16.58,
-    billing_day: 12,
+    peak: 0.25,
+    off_peak: 0.15,
+    off_peak_hours: ['01:20-06:20', '13:40-16:40'],
+    subscription: 15,
+    billing_day: 5,
     invoices: [
-      { from: '2026-09-02', to: '2026-09-11', total: 23.24, kwh: 106 },
+      { from: '2026-08-20', to: '2026-09-04', total: 40, kwh: 150 },
       {
-        from: '2026-09-12',
-        to: '2026-10-11',
-        total: 79.52,
-        peak_kwh: 285,
-        off_peak_kwh: 91,
-        subscription: 16.36,
+        from: '2026-09-05',
+        to: '2026-10-04',
+        total: 100,
+        peak_kwh: 280,
+        off_peak_kwh: 100,
+        subscription: 15,
       },
     ],
   },
   fail,
 );
 
-/** 10 kWh a day from 1 September to 28 October, priced at 0.168. */
+/** 10 kWh a day from 1 September to 28 October, priced at 0.2. */
 function flatDays(): ReturnType<typeof buildDays> {
   const energy: Change[] = [];
   const cost: Change[] = [];
   for (let index = 0; index < 58; index++) {
     const start = dateStart(addDays('2026-09-01', index));
     energy.push({ start, change: 10 });
-    cost.push({ start, change: 1.68 });
+    cost.push({ start, change: 2 });
   }
   return buildDays(energy, cost, undefined, TARIFF);
 }
@@ -57,11 +57,11 @@ function flatDays(): ReturnType<typeof buildDays> {
 describe('energy views', () => {
   it('summarizes the bill', () => {
     const view = billView(flatDays(), TARIFF, '2026-10-29');
-    expect(view.cycle.start).toBe('2026-10-12');
-    expect(view.pace).toBeCloseTo(1.68);
-    expect(view.dailyCost).toBeCloseTo(1.68 + (16.58 * 12) / 365);
-    expect(view.previous?.projected).toBe(79.52);
-    expect(view.delta).toBeCloseTo(view.cycle.projected / 79.52 - 1);
+    expect(view.cycle.start).toBe('2026-10-05');
+    expect(view.pace).toBeCloseTo(2);
+    expect(view.dailyCost).toBeCloseTo(2 + (15 * 12) / 365);
+    expect(view.previous?.projected).toBe(100);
+    expect(view.delta).toBeCloseTo(view.cycle.projected / 100 - 1);
     expect(view.lastDay?.date).toBe('2026-10-28');
   });
 
@@ -81,22 +81,22 @@ describe('energy views', () => {
     expect(month.dataDays).toBe(28);
     expect(month.cells[28]?.today).toBe(true);
     expect(month.cells[0]?.ratio).toBeCloseTo(1);
-    expect(month.total).toBeCloseTo(28 * (1.68 + (16.58 * 12) / 365), 2);
+    expect(month.total).toBeCloseTo(28 * (2 + (15 * 12) / 365), 2);
   });
 
   it('splits the last invoice in rings', () => {
     const ring = billRing(flatDays(), TARIFF, '2026-10-29', 'last')!;
-    expect(ring.bar.start).toBe('2026-09-12');
-    expect(ring.total).toBeCloseTo(79.52, 2);
+    expect(ring.bar.start).toBe('2026-09-05');
+    expect(ring.total).toBeCloseTo(100, 2);
     expect(ring.money.map((part) => part.key)).toEqual(['peak', 'off_peak', 'subscription']);
     const offPeak = offPeakRing(flatDays(), TARIFF, '2026-10-29', 'last')!;
-    expect(offPeak.kwhShare).toBeCloseTo(91 / 376);
+    expect(offPeak.kwhShare).toBeCloseTo(100 / 380);
     expect(offPeak.moneyShare).toBeLessThan(offPeak.kwhShare);
     // The current cycle has no hourly data: no split to show.
     expect(offPeakRing(flatDays(), TARIFF, '2026-10-29', 'current')).toBeUndefined();
     const current = billRing(flatDays(), TARIFF, '2026-10-29', 'current')!;
     expect(current.money.map((part) => part.key)).toEqual(['energy', 'subscription']);
-    expect(current.total).toBeCloseTo(17 * (1.68 + (16.58 * 12) / 365), 2);
+    expect(current.total).toBeCloseTo(24 * (2 + (15 * 12) / 365), 2);
   });
 
   it('ends the periods with the last day of the meter', () => {
@@ -133,7 +133,7 @@ describe('energy views', () => {
       (stat) => stat.toUpperCase(),
     );
     expect(view.kwh).toBeCloseTo(280);
-    expect(view.price).toBeCloseTo(0.168);
+    expect(view.price).toBeCloseTo(0.2);
     expect(view.rows.map((row) => row.name)).toEqual(['Plug', 'SENSOR.LAMP']);
     expect(view.rows[0]?.children.map((row) => row.name)).toEqual(['Strip']);
     expect(view.tracked).toBeCloseTo(4);
@@ -171,9 +171,9 @@ describe('energy views', () => {
     });
     expect(powerCost(100, config.tariff!, 'month', Date.now())).toBeCloseTo(0.1 * 720 * 0.2);
     const evening = new Date(2026, 9, 29, 15, 0).getTime();
-    expect(powerCost(1000, TARIFF, 'hour', evening)).toBeCloseTo(0.1344);
+    expect(powerCost(1000, TARIFF, 'hour', evening)).toBeCloseTo(0.15);
     expect(powerCost(1000, TARIFF, 'month', evening)).toBeCloseTo(
-      720 * (0.1787 * (2 / 3) + 0.1344 / 3),
+      720 * (0.25 * (2 / 3) + 0.15 / 3),
     );
   });
 });

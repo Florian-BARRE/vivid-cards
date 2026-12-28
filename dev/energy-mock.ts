@@ -1,7 +1,7 @@
 /**
  * Energy data for the preview page: a Linky meter (daily kWh and cost, hourly
  * kWh when asked), the energy sensors Vivid Pilot generates per room and per
- * category, and an example contract.
+ * category, and a made-up contract.
  * Answers `energy/get_prefs` and `recorder/statistics_during_period` like Home
  * Assistant.
  */
@@ -10,35 +10,29 @@ import type { HassEntity, HomeAssistant } from '../src/core/hass-types';
 export const ENERGY_STAT = 'linky:12345678901234';
 export const COST_STAT = 'linky:12345678901234_cost';
 
-/** An example tariff block (peak / off-peak). */
+/** A made-up tariff block (Acme Energy, peak / off-peak): every value is invented. */
 export const EXAMPLE_TARIFF = {
-  peak: 0.1787,
-  off_peak: 0.1344,
-  off_peak_hours: ['00:36-05:36', '14:06-17:06'],
-  subscription: 16.58,
-  billing_day: 12,
+  peak: 0.25,
+  off_peak: 0.15,
+  off_peak_hours: ['01:20-06:20', '13:40-16:40'],
+  subscription: 15,
+  billing_day: 5,
   invoices: [
-    { from: '2026-09-02', to: '2026-09-11', total: 23.24, kwh: 106 },
+    { from: '2026-08-20', to: '2026-09-04', total: 40, kwh: 150 },
     {
-      from: '2026-09-12',
-      to: '2026-10-11',
-      total: 79.52,
-      peak_kwh: 285,
-      off_peak_kwh: 91,
-      subscription: 16.36,
+      from: '2026-09-05',
+      to: '2026-10-04',
+      total: 100,
+      peak_kwh: 280,
+      off_peak_kwh: 100,
+      subscription: 15,
     },
   ],
 };
 
 /** Daily kWh, the last one being yesterday. */
-const SERIES = [
-  2.1, 10.3, 7.4, 13.2, 12.8, 13.9, 12.5, 13.5, 11.2, 11.5, 13.2, 16.5, 16.1, 13.8, 11.6, 13.4,
-  10.5, 8.0, 13.1, 13.4, 13.2, 9.8, 10.4, 14.6, 14.2, 11.1, 9.7, 14.2, 12.5, 9.4, 11.7, 12.6, 11.7,
-  15.0, 14.4, 10.4, 14.4, 12.5, 11.3, 14.3, 15.5, 11.1, 9.9, 16.9, 11.0, 14.4, 7.2, 8.6, 15.7, 12.1,
-  16.2, 12.4, 12.7, 13.7, 19.2, 13.9, 12.6, 13.6, 12.6, 16.9, 9.0, 19.6, 16.8, 10.1, 16.5, 7.8,
-  23.0, 16.7, 20.6, 17.7, 12.9, 20.0,
-];
-const BLEND = 0.168;
+const SERIES = Array.from({ length: 72 }, (_, index) => 8 + ((index * 7) % 9));
+const BLEND = 0.2;
 
 /** Energy sensors of Vivid Pilot: node, kWh per day. */
 const DEVICES = [

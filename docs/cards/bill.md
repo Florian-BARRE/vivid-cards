@@ -43,11 +43,11 @@ type: custom:vivid-bill-card
 layout: ring
 history: false
 tariff:
-  peak: 0.1787
-  off_peak: 0.1344
-  off_peak_hours: ['00:36-05:36', '14:06-17:06']
-  subscription: 16.58
-  billing_day: 12
+  peak: 0.25
+  off_peak: 0.15
+  off_peak_hours: ['01:20-06:20', '13:40-16:40']
+  subscription: 15
+  billing_day: 5
 ```
 
 | Option    | Default | Description                                                                 |

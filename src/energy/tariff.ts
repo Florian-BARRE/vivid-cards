@@ -61,7 +61,7 @@ export interface TariffConfig {
 const DAY_MINUTES = 24 * 60;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** "00:36-05:36" → minutes; undefined when malformed. */
+/** "01:20-06:20" → minutes; undefined when malformed. */
 export function parseRange(text: string): TimeRange | undefined {
   const match = /^\s*(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})\s*$/.exec(text);
   if (!match) return undefined;
@@ -73,7 +73,7 @@ export function parseRange(text: string): TimeRange | undefined {
   return { from, to };
 }
 
-/** Writes a range back as "00:36–05:36". */
+/** Writes a range back as "01:20–06:20". */
 export function formatRange(range: TimeRange): string {
   const clock = (minutes: number) =>
     `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
@@ -212,7 +212,7 @@ export function resolveTariff(raw: unknown, fail: (message: string) => never): T
       const from = String(entry.from ?? '');
       const to = String(entry.to ?? '');
       if (!DATE.test(from) || !DATE.test(to) || to < from) {
-        fail(`${where} needs "from" and "to" dates like 2026-09-12, "to" after "from".`);
+        fail(`${where} needs "from" and "to" dates like 2026-01-15, "to" after "from".`);
       }
       const total = Number(entry.total);
       if (!Number.isFinite(total) || total < 0) fail(`${where} needs "total", the amount paid.`);

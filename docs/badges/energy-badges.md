@@ -25,15 +25,15 @@ badges:
   - type: custom:vivid-bill-badge
     tariff:
       {
-        peak: 0.1787,
-        off_peak: 0.1344,
-        off_peak_hours: ['00:36-05:36'],
-        subscription: 16.58,
-        billing_day: 12,
+        peak: 0.25,
+        off_peak: 0.15,
+        off_peak_hours: ['01:20-06:20'],
+        subscription: 15,
+        billing_day: 5,
       }
     tap_action: { action: navigate, navigation_path: /energy-home/electricity }
   - type: custom:vivid-tariff-badge
-    tariff: { off_peak_hours: ['00:36-05:36', '14:06-17:06'] }
+    tariff: { off_peak_hours: ['01:20-06:20', '13:40-16:40'] }
 ```
 
 They take `tariff`, `energy`, `cost` like the [electricity cards](../guides/electricity.md),

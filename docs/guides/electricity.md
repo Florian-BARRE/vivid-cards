@@ -14,19 +14,19 @@ read Home Assistant's long-term statistics, so any meter imported there works
 ```yaml
 type: custom:vivid-bill-card
 tariff:
-  peak: 0.1787 # € per kWh in peak hours, taxes included
-  off_peak: 0.1344 # in off-peak hours (leave out for a single price)
-  off_peak_hours: ['00:36-05:36', '14:06-17:06']
-  subscription: 16.58 # per month, taxes included
-  billing_day: 12 # the day a billing cycle starts
+  peak: 0.25 # € per kWh in peak hours, taxes included
+  off_peak: 0.15 # in off-peak hours (leave out for a single price)
+  off_peak_hours: ['01:20-06:20', '13:40-16:40']
+  subscription: 15 # per month, taxes included
+  billing_day: 5 # the day a billing cycle starts
   invoices: # bills already received (optional)
     - {
-        from: 2026-09-12,
-        to: 2026-10-11,
-        total: 79.52,
-        peak_kwh: 285,
-        off_peak_kwh: 91,
-        subscription: 16.36,
+        from: 2026-09-05,
+        to: 2026-10-04,
+        total: 100,
+        peak_kwh: 280,
+        off_peak_kwh: 100,
+        subscription: 15,
       }
 ```
 
