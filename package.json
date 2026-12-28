@@ -36,6 +36,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "ratchet": "node scripts/ratchet.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "docs:shots": "node scripts/docs-shots.mjs",
     "docs:design": "python3 docs/design/crop.py && node docs/design/render.mjs"

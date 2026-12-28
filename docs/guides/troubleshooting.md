@@ -15,6 +15,11 @@ its type is **JavaScript module**.
 file: reload without cache (Ctrl + F5) or reset the companion app frontend
 cache. The browser console logs the loaded version (`VIVID CARDS vX.Y.Z`).
 
+**An electricity card says Home Assistant did not return the energy data.**
+The request for the statistics failed (Home Assistant restarting, the recorder
+busy). The card tries again by itself; the browser console has the error
+(`[vivid-cards] request "…" failed`).
+
 **No consumption badge.** The editor banner says how many lights have a
 consumption source. Let Vivid Pilot compute the strips' power (its WLED
 source), give a strip voltage in **Consumption**, or pick a sensor for a

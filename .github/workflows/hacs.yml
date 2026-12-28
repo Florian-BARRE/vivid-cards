@@ -1,3 +1,8 @@
+# ====== Code Summary ======
+# HACS validation of the repository as a dashboard plugin (metadata, release
+# asset), on pushes to main, pull requests, once a week and on demand.
+# Actions are pinned to a commit; the comment names the branch and the day.
+
 name: HACS validation
 
 on:
@@ -8,13 +13,14 @@ on:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   hacs:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: hacs/action@main
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main, 2026-12-28
         with:
           category: plugin

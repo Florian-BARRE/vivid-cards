@@ -27,13 +27,7 @@ subscription; the in-progress bill shows where the previous one stood.
 type: custom:vivid-bills-card
 count: 4
 tariff:
-  {
-    peak: 0.25,
-    off_peak: 0.15,
-    off_peak_hours: ['01:20-06:20'],
-    subscription: 15,
-    billing_day: 5,
-  }
+  { peak: 0.25, off_peak: 0.15, off_peak_hours: ['01:20-06:20'], subscription: 15, billing_day: 5 }
 ```
 
 | Option  | Default | Description                         |

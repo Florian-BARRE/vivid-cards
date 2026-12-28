@@ -84,6 +84,7 @@ flow's `view: list`) and [`vivid-power-card`](cards/power.md).
 | Page                                 | What it covers                                                      |
 | ------------------------------------ | ------------------------------------------------------------------- |
 | [Development](guides/development.md) | Preview pages, tests, releases                                      |
+| [Architecture](architecture.md)      | Layers, how a card works, failure, the contract with Vivid Pilot    |
 | [Design sources](design/README.md)   | How the pictures of this documentation are made from the real cards |
 | [Contributing](../CONTRIBUTING.md)   | Layout, principles and checks                                       |
 

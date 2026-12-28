@@ -153,7 +153,7 @@ export abstract class VividEnergyCard<C extends ResolvedEnergyBase> extends LitE
     const error = this.energy.error;
     if (error === 'no_source')
       return html`<div class="message">${localize(this.hass, 'energy_no_source')}</div>`;
-    if (error) return html`<div class="message">${error}</div>`;
+    if (error) return html`<div class="message">${localize(this.hass, 'energy_failed')}</div>`;
     if (!data) return html`<div class="message">${localize(this.hass, 'energy_loading')}</div>`;
     if (!data.days.length)
       return html`<div class="message">${localize(this.hass, 'energy_no_data')}</div>`;

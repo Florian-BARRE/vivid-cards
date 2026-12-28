@@ -15,7 +15,7 @@ import { DARK_ICON, GLOW_REFERENCE_PX, glowSize, glowVars, type ChipTone } from 
 import type { HomeAssistant } from '../../core/hass-types';
 import { buttonReset, tokens } from '../../components/shared-styles';
 import { VividPopover } from '../../components/vivid-popover';
-import { watchedChanged } from '../../cards/led-group/model';
+import { watchedChanged } from '../../core/watched';
 import { withPilotEntity } from '../../core/pilot';
 import type { BadgeLook, IconColor, ResolvedBaseBadge } from './config';
 import { HOLD_MS } from '../../core/gestures';

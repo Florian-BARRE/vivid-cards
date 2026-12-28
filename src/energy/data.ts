@@ -10,6 +10,8 @@ import { pilotCategoryName } from '../i18n/pilot';
 import { resolveSlot, type ParsedSlot } from '../core/slots';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import type { HomeAssistant } from '../core/hass-types';
+import { logFailure } from '../core/log';
+import { RequestError, requestHass } from '../core/request';
 import { addDays, buildDays, dateKey, dateStart, type Change, type DayRecord } from './days';
 import type { Tariff } from './tariff';
 
@@ -64,7 +66,7 @@ export function clearEnergyCache(): void {
 export function energySources(hass: HomeAssistant): Promise<EnergySources> {
   if (!hass.callWS) return Promise.resolve({});
   return cached('prefs', async () => {
-    const prefs = (await hass.callWS!<EnergyPrefs>({ type: 'energy/get_prefs' })) ?? {};
+    const prefs = (await requestHass<EnergyPrefs>(hass, { type: 'energy/get_prefs' })) ?? {};
     const sources: EnergySources = {};
     for (const source of prefs.energy_sources ?? []) {
       if (source.type !== 'grid') continue;
@@ -88,7 +90,7 @@ export function fetchChanges(
   const unique = [...new Set(ids)].sort();
   const key = `stats|${period}|${unique.join(',')}|${Math.floor(start / 60_000)}|${Math.floor(end / 3_600_000)}`;
   return cached(key, async () => {
-    const result = await hass.callWS!<Record<string, StatisticPeriod[]>>({
+    const result = await requestHass<Record<string, StatisticPeriod[]>>(hass, {
       type: 'recorder/statistics_during_period',
       start_time: new Date(start).toISOString(),
       end_time: new Date(end).toISOString(),
@@ -247,12 +249,18 @@ export async function loadEnergy(inputs: EnergyInputs, now = Date.now()): Promis
 export const ENERGY_REFRESH_MS = 15 * 60_000;
 
 /**
+ * Why a card has no data, as a closed set the cards translate: the raw error
+ * goes to the console (`core/request`, `core/log`), never to the screen.
+ */
+export type EnergyError = 'no_source' | 'failed';
+
+/**
  * Loads the energy data of a card when its inputs change and every quarter of
  * an hour, then asks the card to render.
  */
 export class EnergyController implements ReactiveController {
   data?: EnergyData;
-  error?: string;
+  error?: EnergyError;
   loading = false;
   private key?: string;
   private timer?: number;
@@ -302,8 +310,11 @@ export class EnergyController implements ReactiveController {
       this.data = data;
       this.error = data.energyId ? undefined : 'no_source';
     } catch (error) {
+      // A failed request is already logged; anything else (an answer the
+      // cards cannot read) is logged here, so no failure is silent.
+      if (!(error instanceof RequestError)) logFailure('energy data could not be read', error);
       if (session !== this.session) return;
-      this.error = (error as Error).message || 'error';
+      this.error = 'failed';
     } finally {
       if (session === this.session) {
         this.loading = false;

@@ -194,13 +194,7 @@ pilot: salon__led
 ```yaml
 type: custom:vivid-bill-card
 tariff:
-  {
-    peak: 0.25,
-    off_peak: 0.15,
-    off_peak_hours: ['01:20-06:20'],
-    subscription: 15,
-    billing_day: 5,
-  }
+  { peak: 0.25, off_peak: 0.15, off_peak_hours: ['01:20-06:20'], subscription: 15, billing_day: 5 }
 ```
 
 ## Documentation

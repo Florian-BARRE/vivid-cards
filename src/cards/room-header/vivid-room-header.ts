@@ -10,7 +10,7 @@ import type { HomeAssistant, LovelaceGridOptions } from '../../core/hass-types';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
 import { formatNumber, localize } from '../../i18n';
 import { buttonReset, tokens } from '../../components/shared-styles';
-import { watchedChanged } from '../led-group/model';
+import { watchedChanged } from '../../core/watched';
 import {
   ROOM_HEADER_CARD,
   resolveRoomHeaderConfig,

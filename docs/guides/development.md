@@ -23,6 +23,15 @@ their own simulated firmware: `/dev/ambilight.html`, `/dev/hyperhdr.html` and
 `/dev/air-station.html` (add `?details&tab=…` to open the details on a tab,
 `?editor` for the visual editor, `?lang=fr`, `?theme=light`).
 
+## Tests and structure guards
+
+`npm test` runs the behaviour tests (models, configs, editor helpers; no DOM)
+and the structure guards of `tests/structure/`: imports follow the layers, a
+source file has its header and stays under 400 lines. What predates a rule is
+frozen in `tests/structure/ratchet/`; once a file follows the rule again,
+`npm run ratchet` rewrites the lists and the shorter one is committed. The
+layers and the rules are in [the architecture page](../architecture.md).
+
 ## Testing on your Home Assistant
 
 1. Copy `.env.example` to `.env.local` and set `VIVID_DEPLOY_DIR` to your
@@ -42,7 +51,8 @@ A version such as `0.12.0-beta.1` is published as a **pre-release**: HACS
 offers it only with "Show beta versions" turned on, so betas can be tested
 from HACS before the final version.
 
-A release drafted by hand on GitHub works too: the **Release** workflow attaches
-the bundle to it.
+This workflow is the only way a version is published, and it publishes
+nothing unless the checks pass. A release drafted by hand on GitHub gets no
+bundle: bump the version instead.
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md) for the architecture and conventions.

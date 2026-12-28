@@ -6,11 +6,11 @@ import { devicePrefixFor } from '../../core/entities';
 import { glowShadow, glowSize, glowVars, tintTone } from '../../core/glow';
 import type { HomeAssistant, LovelaceGridOptions } from '../../core/hass-types';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
-import { formEditor } from '../../core/vivid-form-editor';
+import { formEditor } from '../../components/editor/vivid-form-editor';
 import { localize } from '../../i18n';
 import { buttonReset, tokens } from '../../components/shared-styles';
 import { VividDialog } from '../../components/vivid-dialog';
-import { watchedChanged } from '../led-group/model';
+import { watchedChanged } from '../../core/watched';
 import {
   AIR_INFO,
   AIR_STATION_CARD,

@@ -12,7 +12,7 @@ import { glowVars } from '../../core/glow';
 import type { HomeAssistant, LovelaceGridOptions, Rgb } from '../../core/hass-types';
 import { buttonReset, tokens } from '../../components/shared-styles';
 import { energyStyles } from '../../energy/styles';
-import { watchedChanged } from '../led-group/model';
+import { watchedChanged } from '../../core/watched';
 
 /** The title row of a focused card. */
 export interface FocusHead {

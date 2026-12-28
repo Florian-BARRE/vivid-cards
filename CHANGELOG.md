@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Electricity cards**: when Home Assistant fails to return the energy data,
+  the card shows a translated message ("Home Assistant did not return the
+  energy data.") instead of the raw text of the error, which goes to the
+  browser console.
+- A failed history or statistics request is logged once in the browser
+  console (`[vivid-cards] request "…" failed`); the cards behave as before.
+
+- The example date in the error message of a wrong invoice, and every tariff,
+  invoice and consumption value of the preview pages, the tests and the
+  documentation examples: all made up.
+- Development: structure guards (layers, file size, file header, names, tests
+  at the path of what they test, requests sent from one place) and contract
+  tests with Vivid Pilot; `AGENTS.md` and an architecture page; workflow
+  actions pinned to a commit, with permissions per job.
+
+### Removed
+
+- The **Release** workflow, which attached the bundle to a release drafted by
+  hand: the **Auto release** workflow is the only way a version is published.
+  What it publishes is unchanged.
+
 ## [1.5.0] - 2026-11-16
 
 ### Changed

@@ -212,7 +212,7 @@ export function resolveTariff(raw: unknown, fail: (message: string) => never): T
       const from = String(entry.from ?? '');
       const to = String(entry.to ?? '');
       if (!DATE.test(from) || !DATE.test(to) || to < from) {
-        fail(`${where} needs "from" and "to" dates like 2026-09-05, "to" after "from".`);
+        fail(`${where} needs "from" and "to" dates like 2026-01-15, "to" after "from".`);
       }
       const total = Number(entry.total);
       if (!Number.isFinite(total) || total < 0) fail(`${where} needs "total", the amount paid.`);
