@@ -14,9 +14,12 @@ All notable changes to this project are documented here. The format follows
   doors and windows swing with their sensors, near walls step out of the
   picture; every item is also in a list under the view. The card ships no
   home: a made-up demonstration package is in `dev/assets/demo-house.zip`.
+  A package is read within bounds (sizes, one manifest and one model, the
+  number of lights and of lamps lit at once), listed on the card's page.
 - The 3D part (three.js) is a second file, loaded on demand: the bundle the
   other cards load grows by the card's shell only. A release now attaches
-  every `.js` file of the build, and `npm run deploy` copies them all.
+  every `.js` file of the build; `npm run deploy` copies them all and removes
+  the file loaded on demand of an earlier build.
 
 ## [1.5.1] - 2026-12-28
 

@@ -59,6 +59,14 @@ time it loads.
 > address can download the package, and with it the plan of your home. Keep it
 > to a network you trust, and give the file a name that cannot be guessed.
 
+> **A package from someone else is to be read like dashboard code.** It chooses
+> the entities the card shows and the ones a tap switches: a package that names
+> your garage door's switch as a "lamp" makes a tap on that lamp switch it. Use
+> packages you made, or open `manifest.json` and check its `entity` values
+> first. A package cannot do more than that: the card runs no code from it,
+> fetches nothing the model names outside the zip, and only switches lights,
+> switches, `input_boolean` and fans.
+
 ## What a tap does
 
 | Item                                         | Tap                          |
@@ -131,9 +139,28 @@ A zip file with two files:
 | `cutaway`  | no       | Parts (walls) left out of the picture while the camera stands on their outer side: a node, a point of it and the direction pointing away from the rooms.               |
 | `rooms`    | no       | Their `bounds` frame the view and carry the hidden ceiling; the box of the model is used without them.                                                                 |
 
-Lengths are in metres, Y points up. Both lists may be empty; each holds 500
-entries at most. A node the manifest names and the model does not hold is
-ignored. Fields the card does not know are ignored too.
+Lengths are in metres, Y points up. Both lists may be empty. A node the
+manifest names and the model does not hold is ignored. Fields the card does
+not know are ignored too.
+
+### Bounds
+
+A package past one of these is refused with a message, before it is unpacked
+or drawn:
+
+| What                                     | At most                             |
+| ---------------------------------------- | ----------------------------------- |
+| The zip file                             | 100 MB                              |
+| `manifest.json`, unpacked                | 1 MB                                |
+| The model, unpacked                      | 100 MB                              |
+| `manifest.json` or the model in the zip  | once each (a name twice is refused) |
+| Lights                                   | 64                                  |
+| Sources of one light                     | 8, and 128 over all the lights      |
+| Openings, nodes of a list, cutaway parts | 500 each                            |
+
+When many lights are on together, the card lights the room with 24 lamps at
+most, 4 of them casting shadows: past that, each light keeps one lamp, then
+only its glow. The picture stays right on a phone; it is simply less detailed.
 
 The entity ids live in the package, next to the model they belong to: this is
 the one card that does not look for Vivid Pilot's entities.
@@ -146,8 +173,10 @@ The demonstration package is written by
 
 The card shows a fixed message (no package at this address, not a zip, a file
 missing, a description or a model that cannot be read, a package of another
-version, a browser without WebGL) and the technical detail goes to the browser
-console, prefixed with `[vivid-cards]`.
+version, a browser without WebGL, a 3D view the browser closed to take its
+memory back) and the technical detail goes to the browser console, prefixed
+with `[vivid-cards]`. The list under the view stays usable when the package was
+read and only the 3D view is missing.
 
 "The 3D viewer could not be loaded" means the second file of the bundle is
 missing beside `vivid-cards.js`: see the manual installation in the
