@@ -1,0 +1,154 @@
+<sub><a href="../../README.md">Vivid Cards</a> › <a href="../README.md">Documentation</a> › <a href="../README.md#home">Home</a> › 3D house</sub>
+
+# vivid-house-3d-card
+
+A 3D view of your home. Lights glow in their colour and switch on a tap; doors
+and windows swing as their sensors open and close. Turn the view with the
+mouse or a finger: the walls between you and the rooms step out of the picture,
+as in a doll's house.
+
+<p>
+  <img src="../assets/cards/house-3d.png" alt="3D house card" width="440" />
+  <img src="../assets/cards/house-3d-light.png" alt="3D house card, light theme" width="440" />
+</p>
+
+The card holds no home of its own. It shows a **house package**: a zip file with
+a 3D model and a description of what is in it, which you keep on your own Home
+Assistant. Sharing Vivid Cards never shares your home, and the same card shows
+anyone's package. The pictures above are a made-up studio, the demonstration
+package of this repository.
+
+## Try it with the demonstration package
+
+1. Download
+   [`demo-house.zip`](https://github.com/Florian-BARRE/vivid-cards/raw/main/dev/assets/demo-house.zip)
+   and put it in the `www` folder of your Home Assistant configuration
+   (`config/www/demo-house.zip`). Home Assistant serves that folder as `/local/`;
+   restart it once if the folder did not exist before.
+2. Add the card to a dashboard:
+
+   ```yaml
+   type: custom:vivid-house-3d-card
+   package: /local/demo-house.zip
+   ```
+
+The demonstration package names entities that do not exist on your Home
+Assistant (`light.demo_wall_strip`, `binary_sensor.demo_door`…), so its items
+show as unavailable until you create helpers with those ids, or use a package
+made for your home. Without Home Assistant, `npm run dev` then
+`/dev/house-3d.html` shows it with simulated states.
+
+## Configuration
+
+| Option     | Default            | Description                                                                            |
+| ---------- | ------------------ | -------------------------------------------------------------------------------------- |
+| `package`  | required           | Address of the house package on this Home Assistant, such as `/local/my-home.zip`.     |
+| `name`     | the package's name | Title.                                                                                 |
+| `height`   | `360`              | Height of the 3D view in pixels (200 to 900).                                          |
+| `ambience` | `auto`             | `day` (sun and shadows), `evening` (only the lights), or `auto`: day in a light theme. |
+
+Every option is in the visual editor.
+
+The package is read from your Home Assistant only: an address that starts with
+`/` (never another site), within 100 MB and 30 seconds. To show a changed
+package, replace the file: the card asks Home Assistant whether it changed each
+time it loads.
+
+> **The `/local/` folder is public.** Home Assistant serves `config/www` without
+> asking who you are: anyone who can reach your Home Assistant and knows the
+> address can download the package, and with it the plan of your home. Keep it
+> to a network you trust, and give the file a name that cannot be guessed.
+
+## What a tap does
+
+| Item                                         | Tap                          |
+| -------------------------------------------- | ---------------------------- |
+| A light, a switch, an `input_boolean`, a fan | Switches it.                 |
+| A door, a window (a sensor), anything else   | Opens its details.           |
+| An entity that is missing or unavailable     | Nothing; it is shown dimmed. |
+
+Every item is also a button in the list under the view, with its state: the
+card works with the keyboard and a screen reader, and stays usable on a browser
+without 3D.
+
+## The house package
+
+A zip file with two files:
+
+- `manifest.json`: the description;
+- the 3D model it names, a **glTF binary** file (`.glb`) that holds everything
+  it shows (the card fetches nothing from elsewhere; compressed geometry, Draco
+  or Meshopt, is not read).
+
+```json
+{
+  "format": "house-package",
+  "version": 1,
+  "name": "Demo studio",
+  "model": "model.glb",
+  "view": { "polarDegrees": 55, "azimuthDegrees": 32 },
+  "sun": { "azimuthDegrees": -70, "elevationDegrees": 35 },
+  "cutaway": [{ "node": "wall-front", "point": [0, 1.2, 2], "outward": [0, 0, 1] }],
+  "rooms": [
+    {
+      "id": "studio",
+      "name": "Demo studio",
+      "bounds": { "min": [-2.5, 0, -2], "max": [2.5, 2.4, 2] }
+    }
+  ],
+  "lights": [
+    {
+      "id": "desk-lamp",
+      "name": "Desk lamp",
+      "entity": "light.demo_desk_lamp",
+      "colour": "#ffe2b0",
+      "glowNodes": ["desk-lamp-bulb"],
+      "clickNodes": ["desk-lamp-bulb", "desk-lamp-stem"],
+      "sources": [[0.65, 0.96, -1.6]]
+    }
+  ],
+  "openings": [
+    {
+      "id": "door",
+      "name": "Door",
+      "entity": "binary_sensor.demo_door",
+      "parts": [{ "node": "door-hinge", "axis": "y", "openDegrees": -75 }]
+    }
+  ]
+}
+```
+
+| Field      | Required | What it says                                                                                                                                                           |
+| ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`   | yes      | Always `house-package`.                                                                                                                                                |
+| `version`  | yes      | `1`. A package of another version is refused with a message.                                                                                                           |
+| `name`     | yes      | Shown as the title.                                                                                                                                                    |
+| `model`    | yes      | Name of the model file in the zip.                                                                                                                                     |
+| `lights`   | yes      | Each light: its `entity`, the `colour` used when the entity gives none, the nodes of the model that glow, those that take a tap, and the points the light shines from. |
+| `openings` | yes      | Each door or window: its `entity` and its leaves, each a node of the model that turns around `axis` by `openDegrees` when open.                                        |
+| `view`     | no       | Where the camera stands first: degrees from the vertical, and around it.                                                                                               |
+| `sun`      | no       | Where the daytime sun stands: degrees around the vertical, and above the horizon.                                                                                      |
+| `cutaway`  | no       | Parts (walls) left out of the picture while the camera stands on their outer side: a node, a point of it and the direction pointing away from the rooms.               |
+| `rooms`    | no       | Their `bounds` frame the view and carry the hidden ceiling; the box of the model is used without them.                                                                 |
+
+Lengths are in metres, Y points up. Both lists may be empty; each holds 500
+entries at most. A node the manifest names and the model does not hold is
+ignored. Fields the card does not know are ignored too.
+
+The entity ids live in the package, next to the model they belong to: this is
+the one card that does not look for Vivid Pilot's entities.
+
+The demonstration package is written by
+[`scripts/demo-house-package.mjs`](../../scripts/demo-house-package.mjs)
+(`npm run demo:house`), a short example of the format drawn with boxes.
+
+## When something is wrong
+
+The card shows a fixed message (no package at this address, not a zip, a file
+missing, a description or a model that cannot be read, a package of another
+version, a browser without WebGL) and the technical detail goes to the browser
+console, prefixed with `[vivid-cards]`.
+
+"The 3D viewer could not be loaded" means the second file of the bundle is
+missing beside `vivid-cards.js`: see the manual installation in the
+[README](../../README.md#installation).

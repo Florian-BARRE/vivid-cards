@@ -12,13 +12,15 @@ Requires Node.js 22.12 or newer.
 npm install
 npm run dev      # preview page with a simulated Home Assistant
 npm run check    # format, lint, typecheck, tests and build
-npm run build    # dist/vivid-cards.js
+npm run build    # dist/vivid-cards.js and the 3D part loaded on demand
 ```
 
 The preview pages run the cards against an in-memory Home Assistant (three
 WLED strips with presets, diagnostics and history, two tunable white spots), so you can work on the UI without a
 server: `/dev/` for the cards, `/dev/editor.html` for the visual editor in
-several situations, `/dev/lamps.html` for the lamp card. The DIY devices have
+several situations, `/dev/lamps.html` for the lamp card, `/dev/house-3d.html`
+for the 3D house card and its made-up demonstration package (`npm run demo:house`
+writes it again). The DIY devices have
 their own simulated firmware: `/dev/ambilight.html`, `/dev/hyperhdr.html` and
 `/dev/air-station.html` (add `?details&tab=…` to open the details on a tab,
 `?editor` for the visual editor, `?lang=fr`, `?theme=light`).
@@ -36,7 +38,8 @@ layers and the rules are in [the architecture page](../architecture.md).
 
 1. Copy `.env.example` to `.env.local` and set `VIVID_DEPLOY_DIR` to your
    `config/www/vivid-cards` folder (a Samba share works).
-2. Run `npm run deploy`: it builds and copies the bundle there.
+2. Run `npm run deploy`: it builds and copies the bundle there (`vivid-cards.js`
+   and the file it loads on demand, which must stay beside it).
 3. Point your dashboard resource to `/local/vivid-cards/vivid-cards.js` and bump
    its `?v=` query after each deploy so browsers reload it.
 
@@ -45,7 +48,8 @@ layers and the rules are in [the architecture page](../architecture.md).
 1. Update `version` in `package.json` and the changelog.
 2. Merge into `main`. The **Auto release** workflow sees a version without a
    tag: it checks the code, builds it, creates the release `vX.Y.Z` with the
-   changelog entry as notes and attaches `vivid-cards.js`, which HACS installs.
+   changelog entry as notes and attaches every `.js` file of `dist/`, which HACS
+   installs.
 
 A version such as `0.12.0-beta.1` is published as a **pre-release**: HACS
 offers it only with "Show beta versions" turned on, so betas can be tested

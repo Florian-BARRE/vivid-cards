@@ -9,7 +9,24 @@
 Vivid Cards is one JavaScript bundle (`dist/vivid-cards.js`) that Home
 Assistant loads as a dashboard resource. It has no server and no storage:
 everything it shows comes from the `hass` object Home Assistant gives each
-element, and everything it does is a Home Assistant service call.
+element, and everything it does is a Home Assistant service call. The one
+exception is the 3D house card, which also reads a file the user keeps on
+Home Assistant (its house package).
+
+## The part loaded on demand
+
+The 3D house card needs three.js, several times the size of everything else.
+Its 3D part (`src/cards/house-3d/scene/` and `package/`) is built as a second
+file, `dist/vivid-cards-house-viewer-<hash>.js`, that the card loads with
+`import()` the first time one is on screen: the other cards never pay for it.
+The release and `npm run deploy` publish both files side by side, and HACS
+installs every `.js` file of a release.
+
+That part imports nothing of the rest of `src/` except types: a module shared
+with the bundle would make the second file load the bundle again, under
+another address, and register every card twice. Nothing outside it imports
+three.js or the zip reader. `tests/structure/imports/lazy-house-viewer.test.ts`
+checks both.
 
 ## Layers and the direction of dependencies
 
@@ -55,6 +72,10 @@ which reads the entity domains of the badges it hosts. The list only shrinks.
   failure once and throws a `RequestError`; an answer the cards cannot read is
   logged by the caller (`src/core/log.ts`). The raw error goes to the browser
   console (`[vivid-cards] …`), never to the screen, and no failure is silent.
+- **A file of Home Assistant that cannot be read** (the house package: missing,
+  too large, not a package) gives a fixed, translated message per category.
+  It is fetched by `src/core/request.ts` too, from Home Assistant's own site
+  only, within a size and a time.
 - **Work is bounded**: history is read over a fixed window (24 hours, 7 days,
   the billing cycles shown), refreshed on a timer that stops when the element
   leaves the page; energy requests are cached five minutes.
@@ -78,6 +99,9 @@ Categories: `light`, `led`, `switch`, `door`, `window`, `presence`,
 `vivid_pilot_label` and `vivid_pilot_category` and no node: the cards skip
 them.
 
+The 3D house card is outside this contract: its entities are named by the
+house package the user gives it, which describes one home.
+
 `src/core/pilot/` is the only code that reads these attributes; cards and
 editors import its facade (`src/core/pilot/index.ts`). The values above are
 mirrored by hand from Vivid Pilot (its `docs/reference/entities.md`), in
@@ -90,11 +114,11 @@ its room.
 
 ## Tests
 
-| Folder             | Holds                                                                                                                                                                                          |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/<path>/…`   | Behaviour tests at the path of what they test (`tests/energy/data.test.ts` for `src/energy/data.ts`).                                                                                          |
-| `tests/structure/` | Structure guards: `imports/` (layers), `tree/` (file size, names, tests at their mirrored path), `content/` (file header, requests sent from `core/request` only); frozen lists in `ratchet/`. |
-| `tests/support/`   | Shared test code, named for what it provides (`source-tree.ts`, `fixtures/`). Holds no test.                                                                                                   |
+| Folder             | Holds                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/<path>/…`   | Behaviour tests at the path of what they test (`tests/energy/data.test.ts` for `src/energy/data.ts`).                                                                                                                     |
+| `tests/structure/` | Structure guards: `imports/` (layers, the part loaded on demand), `tree/` (file size, names, tests at their mirrored path), `content/` (file header, requests sent from `core/request` only); frozen lists in `ratchet/`. |
+| `tests/support/`   | Shared test code, named for what it provides (`source-tree.ts`, `fixtures/`). Holds no test.                                                                                                                              |
 
 Tests run in Node without a DOM: models, configs and editor helpers are
 tested; elements are checked by eye on the preview pages (`npm run dev`).

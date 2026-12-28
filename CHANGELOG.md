@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **3D house card** (`vivid-house-3d-card`): a 3D view of a home read from a
+  house package (a zip with a glTF model and a manifest) kept on Home
+  Assistant (`/local/...`). Lights glow in their colour and switch on a tap,
+  doors and windows swing with their sensors, near walls step out of the
+  picture; every item is also in a list under the view. The card ships no
+  home: a made-up demonstration package is in `dev/assets/demo-house.zip`.
+- The 3D part (three.js) is a second file, loaded on demand: the bundle the
+  other cards load grows by the card's shell only. A release now attaches
+  every `.js` file of the build, and `npm run deploy` copies them all.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed
