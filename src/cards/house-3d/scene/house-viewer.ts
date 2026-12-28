@@ -1,0 +1,123 @@
+/* ====== Code Summary ======
+ * The facade of the 3D part of the house card, and the only module the card
+ * loads on demand: it opens a house package, shows it in an element and
+ * draws the states it is given. Everything heavy (three.js, the zip reader)
+ * is behind it, in a file of its own that the other cards never load.
+ *
+ * It imports nothing the main bundle also holds: a shared module would make
+ * this file load the main bundle a second time (see the guard
+ * `tests/structure/imports/lazy-house-viewer.test.ts`).
+ */
+
+import type { HouseManifest } from '../package/house-manifest';
+import { openHousePackage } from '../package/house-package';
+import { PackageError, type PackageErrorCategory } from '../package/package-error';
+import { HouseScene, type SceneItemState } from './house-scene';
+import { Picker, type PickerHandlers } from './picker';
+import { SceneView, type SceneAmbience } from './scene-view';
+
+/** Why the viewer shows nothing: a package failure, or a browser without WebGL. */
+export type ViewerFailureCategory = PackageErrorCategory | 'no-webgl';
+
+/**
+ * The viewer once open, or the public category of what failed and its raw
+ * cause. A failure that comes after the package was read (no WebGL, a model
+ * that cannot be read) still gives the manifest, so the card can list the
+ * items without the view.
+ */
+export type OpenResult =
+  | { ok: true; viewer: HouseViewer; manifest: HouseManifest }
+  | { ok: false; category: ViewerFailureCategory; cause: unknown; manifest?: HouseManifest };
+
+/** The longest step of a fade, so a tab that slept does not jump. */
+const MAX_STEP_SECONDS = 0.1;
+
+export class HouseViewer {
+  private readonly picker: Picker;
+  private frame = 0;
+  private lastFrameAt: number | undefined;
+  private applied = false;
+  private disposed = false;
+
+  private constructor(
+    private readonly view: SceneView,
+    private readonly scene: HouseScene,
+    handlers: PickerHandlers,
+  ) {
+    this.picker = new Picker(view.canvas, view.camera, scene, handlers);
+  }
+
+  /**
+   * Opens the package held in `zipBytes` and shows it in `container`. Never
+   * throws: a failure comes back with its category.
+   */
+  static async open(
+    container: HTMLElement,
+    zipBytes: Uint8Array,
+    handlers: PickerHandlers,
+  ): Promise<OpenResult> {
+    let view: SceneView | undefined;
+    let manifest: HouseManifest | undefined;
+    try {
+      const housePackage = openHousePackage(zipBytes);
+      manifest = housePackage.manifest;
+      const scene = await HouseScene.load(housePackage);
+      // The view asks for frames while it is built, before the viewer exists.
+      const frames = { request: (): void => undefined };
+      try {
+        view = new SceneView(container, () => frames.request());
+      } catch (cause) {
+        return { ok: false, category: 'no-webgl', cause, manifest };
+      }
+      const viewer = new HouseViewer(view, scene, handlers);
+      frames.request = () => viewer.requestFrame();
+      view.showModel(scene.model, housePackage.manifest);
+      return { ok: true, viewer, manifest };
+    } catch (cause) {
+      view?.dispose();
+      const category = cause instanceof PackageError ? cause.category : 'invalid-model';
+      return { ok: false, category, cause, manifest };
+    }
+  }
+
+  /** Draws the states; the first ones show at once, later ones fade or swing. */
+  apply(states: readonly SceneItemState[]): void {
+    this.scene.apply(states, !this.applied);
+    this.applied = true;
+    this.view.invalidateShadows();
+    this.requestFrame();
+  }
+
+  setAmbience(ambience: SceneAmbience): void {
+    this.view.setAmbience(ambience);
+    this.requestFrame();
+  }
+
+  resetView(): void {
+    this.view.resetView();
+  }
+
+  /** Stops drawing and frees the WebGL context. */
+  dispose(): void {
+    this.disposed = true;
+    cancelAnimationFrame(this.frame);
+    this.picker.dispose();
+    this.view.dispose();
+  }
+
+  /** Draws one frame soon, then goes on only while something moves. */
+  private requestFrame(): void {
+    if (this.frame !== 0 || this.disposed) return;
+    this.frame = requestAnimationFrame((now) => {
+      this.frame = 0;
+      const elapsed = this.lastFrameAt === undefined ? 0 : (now - this.lastFrameAt) / 1000;
+      const moving = this.scene.update(Math.min(MAX_STEP_SECONDS, elapsed));
+      const cut = this.scene.lookFrom(this.view.camera.position);
+      // Shadows are drawn again only when a light or a door moved.
+      if (moving || cut) this.view.invalidateShadows();
+      this.view.render();
+      this.lastFrameAt = moving ? now : undefined;
+      if (moving) this.requestFrame();
+    });
+  }
+}

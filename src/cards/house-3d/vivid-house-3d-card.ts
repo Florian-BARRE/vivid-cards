@@ -1,0 +1,314 @@
+/* ====== Code Summary ======
+ * VividHouse3dCard: a 3D view of a home, read from a "house package" (a zip
+ * with a 3D model and a manifest) that Home Assistant serves from its own
+ * `/local/` folder. Lights glow and switch on a tap, doors and windows swing
+ * with their sensors. The card holds no home of its own: everything shown
+ * comes from the package the user points it at.
+ *
+ * The 3D part (three.js) is loaded on demand, from a file of its own, the
+ * first time a card is on screen; this file only holds the light shell: the
+ * loading, the messages and the list of items under the view.
+ */
+
+import { LitElement, html, nothing, type PropertyValues } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
+import { openMoreInfo, toggleEntity } from '../../core/actions';
+import type { HomeAssistant, LovelaceGridOptions } from '../../core/hass-types';
+import { logFailure } from '../../core/log';
+import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
+import { LocalFileError, fetchLocalFile, type LocalFileFailure } from '../../core/request';
+import { watchedChanged } from '../../core/watched';
+import { localize } from '../../i18n';
+import { houseText, type HouseStringKey } from '../../i18n/house';
+import {
+  DEFAULT_HEIGHT,
+  MAX_PACKAGE_BYTES,
+  PACKAGE_TIMEOUT_MS,
+  resolveHouse3dCard,
+  type ResolvedHouse3dCard,
+} from './config';
+import { houseModel, itemAction, type HouseModel, type ItemState } from './model';
+import type { HouseManifest } from './package/house-manifest';
+import type { HouseViewer, ViewerFailureCategory } from './scene/house-viewer';
+import { house3dStyles } from './styles';
+import { HOUSE_3D_EDITOR } from './vivid-house-3d-editor';
+
+export const HOUSE_3D_CARD = 'vivid-house-3d-card';
+
+/** The fixed, translated message of each failure; the raw error goes to the console. */
+const FILE_MESSAGES: Record<LocalFileFailure, HouseStringKey> = {
+  'not-found': 'error_not_found',
+  'too-large': 'error_too_large',
+  failed: 'error_fetch',
+};
+const VIEWER_MESSAGES: Record<ViewerFailureCategory, HouseStringKey> = {
+  'not-a-zip': 'error_not_a_zip',
+  'too-large': 'error_too_large',
+  'missing-file': 'error_missing_file',
+  'invalid-manifest': 'error_invalid_manifest',
+  'unsupported-version': 'error_unsupported_version',
+  'invalid-model': 'error_invalid_model',
+  'no-webgl': 'error_no_webgl',
+};
+
+export class VividHouse3dCard extends LitElement {
+  static override properties = {
+    hass: { attribute: false },
+    _config: { state: true },
+    _manifest: { state: true },
+    _failure: { state: true },
+    _hover: { state: true },
+  };
+
+  declare hass?: HomeAssistant;
+  declare _config?: ResolvedHouse3dCard;
+  /** Set once the package is shown. */
+  declare _manifest?: HouseManifest;
+  /** The message of what failed, instead of the view. */
+  declare _failure?: HouseStringKey;
+  /** Id of the item under the pointer. */
+  declare _hover?: string;
+
+  private viewer?: HouseViewer;
+  /** Counts the loads: a load that is no longer the latest gives up. */
+  private loadCount = 0;
+  private watched: string[] = [];
+  /** What the viewer last drew, so a render that changes nothing 3D draws nothing. */
+  private drawn = '';
+
+  static override styles = house3dStyles;
+
+  static getConfigElement(): HTMLElement {
+    return document.createElement(HOUSE_3D_EDITOR);
+  }
+
+  static getStubConfig(): Record<string, unknown> {
+    return { package: '/local/my-home.zip' };
+  }
+
+  setConfig(raw: unknown): void {
+    const previous = this._config?.package;
+    this._config = resolveHouse3dCard(raw);
+    if (this.isConnected && previous !== this._config.package) void this.load();
+  }
+
+  getCardSize(): number {
+    return Math.ceil((this._config?.height ?? DEFAULT_HEIGHT) / 50) + 2;
+  }
+
+  getGridOptions(): LovelaceGridOptions {
+    return { columns: 12, rows: 'auto', min_columns: 6 };
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (this._config) void this.load();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    // A browser only gives a few WebGL contexts: free this one with the card.
+    this.loadCount += 1;
+    this.closeViewer();
+  }
+
+  private closeViewer(): void {
+    this.viewer?.dispose();
+    this.viewer = undefined;
+    this.drawn = '';
+    this._manifest = undefined;
+    this._hover = undefined;
+    this.watched = [];
+  }
+
+  /** Reads the package, loads the 3D part and shows the house. */
+  private async load(): Promise<void> {
+    const config = this._config;
+    if (!config) return;
+    const load = ++this.loadCount;
+    const stale = (): boolean => load !== this.loadCount;
+    this.closeViewer();
+    this._failure = undefined;
+    try {
+      // 1. The package, from Home Assistant's own site, within a size and a time.
+      const bytes = await fetchLocalFile(config.package, {
+        maxBytes: MAX_PACKAGE_BYTES,
+        timeoutMs: PACKAGE_TIMEOUT_MS,
+      });
+      // 2. The 3D part: a file of its own, loaded by the first card on screen.
+      const { HouseViewer } = await import('./scene/house-viewer');
+      await this.updateComplete;
+      const stage = this.renderRoot.querySelector<HTMLElement>('.canvas');
+      if (stale() || !stage) return;
+      // 3. The house.
+      const result = await HouseViewer.open(stage, bytes, {
+        onPick: (id) => this.tap(id),
+        onHover: (id) => (this._hover = id ?? undefined),
+      });
+      if (stale()) {
+        if (result.ok) result.viewer.dispose();
+        return;
+      }
+      if (!result.ok) {
+        logFailure(
+          `house package "${config.package}" not shown (${result.category})`,
+          result.cause,
+        );
+        this._failure = VIEWER_MESSAGES[result.category];
+        // Without the view, the items stay usable from the list.
+        this._manifest = result.manifest;
+        return;
+      }
+      this.viewer = result.viewer;
+      this._manifest = result.manifest;
+    } catch (error) {
+      if (stale()) return;
+      if (error instanceof LocalFileError) {
+        this._failure = FILE_MESSAGES[error.reason];
+        return;
+      }
+      logFailure('the 3D viewer could not be loaded', error);
+      this._failure = 'error_viewer';
+    }
+  }
+
+  private model(): HouseModel | undefined {
+    return this.hass && this._manifest ? houseModel(this.hass, this._manifest) : undefined;
+  }
+
+  private tap(id: string): void {
+    const hass = this.hass;
+    const item = this.model()?.items.find((candidate) => candidate.id === id);
+    const action = item && itemAction(item);
+    if (!hass || !action) return;
+    if (action.kind === 'more-info') return openMoreInfo(this, action.entity);
+    toggleEntity(hass, action.entity).catch((error: unknown) =>
+      logFailure(`toggle of "${action.entity}" failed`, error),
+    );
+  }
+
+  protected override shouldUpdate(changed: PropertyValues<this>): boolean {
+    if (!this.hass || !this._config) return changed.has('_config');
+    if (changed.size === 1 && changed.has('hass')) {
+      const previous = changed.get('hass') as HomeAssistant | undefined;
+      return (
+        watchedChanged(previous, this.hass, this.watched) ||
+        previous?.themes?.darkMode !== this.hass.themes?.darkMode
+      );
+    }
+    return true;
+  }
+
+  protected override updated(): void {
+    const model = this.model();
+    this.watched = model?.watched ?? [];
+    if (!this.viewer || !this._config || !model) return;
+    const setting = this._config.ambience;
+    const ambience =
+      setting === 'auto' ? (this.hass?.themes?.darkMode === false ? 'day' : 'evening') : setting;
+    const drawn = JSON.stringify([ambience, model.items]);
+    if (drawn === this.drawn) return;
+    this.drawn = drawn;
+    this.viewer.setAmbience(ambience);
+    this.viewer.apply(model.items);
+  }
+
+  private stateText(item: ItemState): string {
+    if (!item.available) return localize(this.hass, 'unavailable');
+    if (item.family === 'light') return localize(this.hass, item.on ? 'on' : 'off');
+    return houseText(this.hass, item.on ? 'open' : 'closed');
+  }
+
+  private icon(item: ItemState): string {
+    if (item.family === 'light') return item.on ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline';
+    return item.on ? 'mdi:door-open' : 'mdi:door-closed';
+  }
+
+  private renderItem(item: ItemState) {
+    const pressed = item.family === 'light' ? String(item.on) : nothing;
+    return html`<button
+      class=${classMap({ reset: true, item: true, on: item.on, hover: item.id === this._hover })}
+      type="button"
+      ?disabled=${!item.available}
+      aria-pressed=${pressed}
+      style=${item.family === 'light' && item.on ? `--item-colour: ${item.colour}` : ''}
+      @click=${() => this.tap(item.id)}
+    >
+      <ha-icon .icon=${this.icon(item)}></ha-icon>
+      <span class="name">${item.name}</span>
+      <span class="state">${this.stateText(item)}</span>
+    </button>`;
+  }
+
+  protected override render() {
+    const config = this._config;
+    const hass = this.hass;
+    if (!config || !hass) return nothing;
+    const model = this.model();
+    const hovered = model?.items.find((item) => item.id === this._hover);
+    const message = this._failure
+      ? houseText(hass, this._failure)
+      : this._manifest
+        ? undefined
+        : houseText(hass, 'loading');
+    return html`<ha-card>
+      <div class="head">
+        <span class="title">${config.name ?? this._manifest?.name ?? ''}</span>
+        ${
+          this.viewer
+            ? html`<button
+                class="reset view"
+                type="button"
+                title=${houseText(hass, 'reset_view')}
+                aria-label=${houseText(hass, 'reset_view')}
+                @click=${() => this.viewer?.resetView()}
+              >
+                <ha-icon icon="mdi:camera-retake-outline"></ha-icon>
+              </button>`
+            : nothing
+        }
+      </div>
+      <div class="stage" style="height: ${config.height}px">
+        <div
+          class=${classMap({ canvas: true, pointing: !!hovered })}
+          role="img"
+          aria-label=${houseText(hass, 'view_label')}
+        ></div>
+        ${
+          message
+            ? html`<div class="message" role=${this._failure ? 'alert' : 'status'}>${message}</div>`
+            : nothing
+        }
+        ${
+          hovered
+            ? html`<div class="tip" aria-hidden="true">
+                ${hovered.name} · ${this.stateText(hovered)}
+              </div>`
+            : nothing
+        }
+      </div>
+      ${
+        model && model.items.length > 0
+          ? html`<div class="items">${model.items.map((item) => this.renderItem(item))}</div>`
+          : nothing
+      }
+    </ha-card>`;
+  }
+}
+
+defineElement(HOUSE_3D_CARD, VividHouse3dCard);
+
+registerCard({
+  type: HOUSE_3D_CARD,
+  name: 'Vivid 3D house',
+  description:
+    'A 3D view of your home from a house package: tap the lights, watch doors and windows.',
+  preview: false,
+  documentationURL: `${REPOSITORY_URL}/blob/main/docs/cards/house-3d.md`,
+});
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'vivid-house-3d-card': VividHouse3dCard;
+  }
+}

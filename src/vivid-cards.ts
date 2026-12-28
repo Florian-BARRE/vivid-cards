@@ -20,6 +20,7 @@ import './cards/energy-calendar/vivid-energy-calendar';
 import './cards/energy-flow/vivid-energy-flow';
 import './cards/energy-ranking/vivid-energy-ranking';
 import './cards/load-curve/vivid-load-curve';
+import './cards/house-3d/vivid-house-3d-card';
 import './badges/light/vivid-light-badge';
 import './badges/opening/vivid-opening-badge';
 import './badges/presence/vivid-presence-badge';
