@@ -10,6 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { HousePackage } from '../package/house-package';
 import { PackageError } from '../package/package-error';
 import { Cutaway } from './cutaway';
+import { shareLamps } from './lamp-budget';
 import { LightFixture } from './light-fixture';
 import { OpeningFixture } from './opening-fixture';
 
@@ -21,8 +22,11 @@ export interface SceneItemState {
   colour: string;
 }
 
-/** The model must hold everything it shows: nothing is fetched from elsewhere. */
-function embeddedOnly(): LoadingManager {
+/**
+ * The model must hold everything it shows: nothing is fetched from elsewhere.
+ * An address that is not data of the file itself is replaced by an empty one.
+ */
+export function embeddedOnly(): LoadingManager {
   const manager = new LoadingManager();
   manager.setURLModifier((url) => (/^(data|blob):/i.test(url) ? url : 'data:,'));
   return manager;
@@ -52,9 +56,12 @@ export class HouseScene {
   /** Loads the model of a package. Throws a `PackageError` (`invalid-model`). */
   static async load(housePackage: HousePackage): Promise<HouseScene> {
     const bytes = housePackage.modelBytes;
-    const buffer = bytes.buffer.slice(
-      bytes.byteOffset,
-      bytes.byteOffset + bytes.byteLength,
+    // The unpacked model owns its buffer: it is handed over without a copy.
+    const whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength;
+    const buffer = (
+      whole
+        ? bytes.buffer
+        : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
     ) as ArrayBuffer;
     try {
       const gltf = await new GLTFLoader(embeddedOnly()).parseAsync(buffer, '');
@@ -78,6 +85,21 @@ export class HouseScene {
     for (const state of states) {
       this.lights.get(state.id)?.set(state.on, state.level, state.colour, immediate);
       this.openings.get(state.id)?.set(state.on, immediate);
+    }
+    this.shareLamps();
+  }
+
+  /**
+   * Shares the lamp budget between the lights that are on: those going on
+   * first, then those still fading out.
+   */
+  private shareLamps(): void {
+    const lit = [...this.lights.values()].filter((light) => light.isLit);
+    const ordered = [...lit.filter((light) => light.isOn), ...lit.filter((light) => !light.isOn)];
+    const shares = shareLamps(ordered.map((light) => ({ id: light.id, lamps: light.lampCount })));
+    for (const light of lit) {
+      const share = shares.get(light.id);
+      if (share) light.share(share);
     }
   }
 

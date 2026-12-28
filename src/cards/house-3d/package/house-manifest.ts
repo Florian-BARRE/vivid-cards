@@ -13,6 +13,14 @@ export const MANIFEST_FORMAT = 'house-package';
 export const MANIFEST_VERSION = 1;
 /** Bounds of what a manifest may list. */
 const MAX_ITEMS = 500;
+/**
+ * Every source of a light is a lamp the graphics card lights the whole room
+ * with: a home has a few dozen lights, each with a handful of sources. What
+ * is lit at once is bounded again when it is drawn (`scene/lamp-budget.ts`).
+ */
+export const MAX_LIGHTS = 64;
+export const MAX_SOURCES_PER_LIGHT = 8;
+export const MAX_SOURCES = 128;
 const MAX_TEXT = 200;
 const COLOUR = /^#[0-9a-f]{6}$/i;
 const ENTITY_ID = /^[a-z_]+\.[a-z0-9_]+$/;
@@ -110,9 +118,9 @@ function text(value: unknown, where: string): string {
   return value;
 }
 
-function list(value: unknown, where: string): unknown[] {
+function list(value: unknown, where: string, max = MAX_ITEMS): unknown[] {
   if (!Array.isArray(value)) fail(`${where} must be a list`);
-  if (value.length > MAX_ITEMS) fail(`${where} has more than ${MAX_ITEMS} items`);
+  if (value.length > max) fail(`${where} has more than ${max} items`);
   return value;
 }
 
@@ -146,7 +154,7 @@ function readLight(value: unknown, where: string): HouseLight {
     colour: raw.colour,
     glowNodes: names(raw.glowNodes, `${where}.glowNodes`),
     clickNodes: names(raw.clickNodes, `${where}.clickNodes`),
-    sources: list(raw.sources, `${where}.sources`).map((item, index) =>
+    sources: list(raw.sources, `${where}.sources`, MAX_SOURCES_PER_LIGHT).map((item, index) =>
       point(item, `${where}.sources[${index}]`),
     ),
   };
@@ -247,9 +255,11 @@ export function readManifest(value: unknown): HouseManifest {
   if (raw.version !== MANIFEST_VERSION) {
     throw new PackageError('unsupported-version', `version ${String(raw.version)}`);
   }
-  const lights = list(raw.lights, 'lights').map((item, index) =>
+  const lights = list(raw.lights, 'lights', MAX_LIGHTS).map((item, index) =>
     readLight(item, `lights[${index}]`),
   );
+  const sources = lights.reduce((sum, light) => sum + light.sources.length, 0);
+  if (sources > MAX_SOURCES) fail(`lights have more than ${MAX_SOURCES} sources in all`);
   const openings = list(raw.openings, 'openings').map((item, index) =>
     readOpening(item, `openings[${index}]`),
   );

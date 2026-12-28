@@ -2,11 +2,13 @@
  * One light of the package inside the 3D scene: its nodes glow, small lamps
  * placed along it light the room and one more, in their middle, casts the
  * shadows, in the colour and at the brightness of the entity. Fades between
- * two states.
+ * two states. How many of its lamps really shine is decided for the whole
+ * scene (`lamp-budget.ts`) and given by `share`.
  */
 
 import { Color, PointLight, type Material, type Mesh, type Object3D } from 'three';
 import type { HouseLight, Point } from '../package/house-manifest';
+import type { LampShare } from './lamp-budget';
 
 /** Shared between the lamps of the fixture, at full brightness. */
 const TOTAL_INTENSITY = 1.9;
@@ -27,7 +29,9 @@ function canGlow(material: Material): material is GlowMaterial {
 
 export class LightFixture {
   readonly id: string;
-  private readonly lamps: { lamp: PointLight; share: number }[] = [];
+  /** The lamps along the light, then the one in their middle (`middle: true`). */
+  private readonly lamps: { lamp: PointLight; share: number; middle: boolean }[] = [];
+  private lampShare: LampShare = { mode: 'full', shadow: true };
   private readonly glowMaterials: GlowMaterial[] = [];
   private level = 0;
   private target = 0;
@@ -64,6 +68,27 @@ export class LightFixture {
     this.addLamp(model, colour, middle, SHADOW_SHARE, true);
   }
 
+  /** The lamps this light would light in full: none when it has no source. */
+  get lampCount(): number {
+    return this.lamps.length;
+  }
+
+  /** On, or still fading out. */
+  get isLit(): boolean {
+    return this.target > 0 || this.level > 0;
+  }
+
+  /** Going on or staying on (not fading out). */
+  get isOn(): boolean {
+    return this.target > 0;
+  }
+
+  /** What the scene's budget gives this light; shown at once. */
+  share(lampShare: LampShare): void {
+    this.lampShare = lampShare;
+    this.show(this.level);
+  }
+
   /** `level` is the brightness from 0 to 1; `immediate` skips the fade. */
   set(on: boolean, level: number, colour: string, immediate: boolean): void {
     this.target = on ? MIN_LEVEL + (1 - MIN_LEVEL) * level : 0;
@@ -86,10 +111,14 @@ export class LightFixture {
 
   private show(level: number): void {
     this.level = level;
-    for (const { lamp, share } of this.lamps) {
-      lamp.intensity = TOTAL_INTENSITY * share * level;
+    const { mode, shadow } = this.lampShare;
+    for (const { lamp, share, middle } of this.lamps) {
+      // With one lamp only, the middle one carries the whole light.
+      const part = mode === 'full' ? share : mode === 'single' && middle ? 1 : 0;
+      lamp.intensity = TOTAL_INTENSITY * part * level;
       // An unlit lamp costs nothing.
-      lamp.visible = level > 0;
+      lamp.visible = lamp.intensity > 0;
+      if (middle) lamp.castShadow = shadow;
     }
     for (const material of this.glowMaterials) material.emissiveIntensity = GLOW_INTENSITY * level;
   }
@@ -105,7 +134,6 @@ export class LightFixture {
     lamp.position.set(x, y, z);
     lamp.visible = false;
     if (castsShadow) {
-      lamp.castShadow = true;
       lamp.shadow.mapSize.set(SHADOW_PX, SHADOW_PX);
       lamp.shadow.camera.near = 0.03;
       lamp.shadow.camera.far = REACH_M;
@@ -113,6 +141,6 @@ export class LightFixture {
       lamp.shadow.normalBias = 0.03;
     }
     model.add(lamp);
-    this.lamps.push({ lamp, share });
+    this.lamps.push({ lamp, share, middle: castsShadow });
   }
 }

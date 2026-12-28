@@ -5,7 +5,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { readManifest } from '../../../../src/cards/house-3d/package/house-manifest';
+import {
+  MAX_LIGHTS,
+  MAX_SOURCES,
+  MAX_SOURCES_PER_LIGHT,
+  readManifest,
+} from '../../../../src/cards/house-3d/package/house-manifest';
 import { PackageError } from '../../../../src/cards/house-3d/package/package-error';
 import { rawHouseManifest } from '../../../support/fixtures/house-manifest';
 
@@ -91,7 +96,36 @@ describe('readManifest', () => {
     ['another format', (raw) => (raw.format = 'something-else')],
     ['no model name', (raw) => delete raw.model],
     ['lights that are not a list', (raw) => (raw.lights = {})],
-    ['too many lights', (raw, light) => (raw.lights = Array(501).fill(light))],
+    [
+      'too many openings',
+      (raw, _light, opening) =>
+        (raw.openings = Array.from({ length: 501 }, (_, index) => ({
+          ...opening,
+          id: `o${index}`,
+        }))),
+    ],
+    [
+      'more lights than a scene may hold',
+      (raw, light) =>
+        (raw.lights = Array.from({ length: MAX_LIGHTS + 1 }, (_, index) => ({
+          ...light,
+          id: `l${index}`,
+          sources: [],
+        }))),
+    ],
+    [
+      'a light with too many sources',
+      (_raw, light) => (light.sources = Array(MAX_SOURCES_PER_LIGHT + 1).fill([0, 1, 0])),
+    ],
+    [
+      'too many sources over all the lights',
+      (raw, light) =>
+        (raw.lights = Array.from({ length: MAX_LIGHTS }, (_, index) => ({
+          ...light,
+          id: `l${index}`,
+          sources: Array(MAX_SOURCES_PER_LIGHT).fill([0, 1, 0]),
+        }))),
+    ],
     ['an entity that is not an entity id', (_raw, light) => (light.entity = 'https://example.org')],
     ['a colour that is not #rrggbb', (_raw, light) => (light.colour = 'red')],
     ['a source that is not a point', (_raw, light) => (light.sources = [[0, 'a', 0]])],
@@ -117,6 +151,18 @@ describe('readManifest', () => {
     ['a very long name', (raw) => (raw.name = 'x'.repeat(201))],
   ])('refuses %s as an invalid manifest', (_label, change) => {
     expect(categoryOf(() => readManifest(changed(change)))).toBe('invalid-manifest');
+  });
+
+  it('accepts as many lights and sources as the bounds allow', () => {
+    const raw = changed((manifest, light) => {
+      manifest.lights = Array.from({ length: MAX_LIGHTS }, (_, index) => ({
+        ...light,
+        id: `l${index}`,
+        sources: Array(MAX_SOURCES / MAX_LIGHTS).fill([0, 1, 0]),
+      }));
+    });
+    expect(readManifest(raw).lights).toHaveLength(MAX_LIGHTS);
+    expect(MAX_LIGHTS * MAX_SOURCES_PER_LIGHT).toBeGreaterThan(MAX_SOURCES);
   });
 
   it.each([null, 'text', 3, []])('refuses %j, which is not a manifest', (value) => {
