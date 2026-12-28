@@ -11,7 +11,7 @@ import { VividDialog } from '../../components/vivid-dialog';
 import { VividPopover } from '../../components/vivid-popover';
 import '../../components/vivid-source-row';
 import { SOURCE_RGB, type SourcePhase } from '../../components/vivid-source-row';
-import { watchedChanged } from '../led-group/model';
+import { watchedChanged } from '../../core/watched';
 import {
   AMBILIGHT_CARD,
   DEFAULT_PREFIX,

@@ -1,12 +1,19 @@
+/* ====== Code Summary ======
+ * VividFormEditor: the visual editor of the cards whose options fit a plain
+ * `ha-form` (a list of fields, an optional Vivid Pilot source choice first).
+ * A card describes its fields in a `FormEditorSpec`; `formEditor(spec)` builds
+ * the element Home Assistant mounts.
+ */
+
 import { LitElement, css, html, nothing } from 'lit';
-import { fireEvent } from './actions';
-import { ensureHaForm } from './ha-elements';
-import type { HomeAssistant } from './hass-types';
-import type { PilotCategory, PilotKind } from './pilot';
-import { applySource, sourceFields, targetSource } from '../components/editor/pilot-source';
-import { defineElement } from './register';
-import { editorText, type EditorStringKey } from '../i18n/editor';
-import { tokens } from '../components/shared-styles';
+import { fireEvent } from '../../core/actions';
+import { ensureHaForm } from '../../core/ha-elements';
+import type { HomeAssistant } from '../../core/hass-types';
+import type { PilotCategory, PilotKind } from '../../core/pilot';
+import { defineElement } from '../../core/register';
+import { editorText, type EditorStringKey } from '../../i18n/editor';
+import { tokens } from '../shared-styles';
+import { applySource, sourceFields, targetSource } from './pilot-source';
 
 type FormData = Record<string, unknown>;
 

@@ -22,7 +22,7 @@ import { buttonReset, tokens } from '../../components/shared-styles';
 import { VividDialog } from '../../components/vivid-dialog';
 import '../../components/vivid-chip';
 import '../../components/vivid-light-header';
-import { watchedChanged } from '../led-group/model';
+import { watchedChanged } from '../../core/watched';
 import {
   LAMP_CARD,
   resolveLampConfig,

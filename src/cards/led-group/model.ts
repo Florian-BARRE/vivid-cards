@@ -270,14 +270,3 @@ export function buildLedGroupModel(
     watched: [...watched],
   };
 }
-
-/** True when any watched entity changed between two `hass` snapshots. */
-export function watchedChanged(
-  previous: HomeAssistant | undefined,
-  next: HomeAssistant,
-  watched: readonly string[],
-): boolean {
-  if (!previous) return true;
-  if (previous.entities !== next.entities || previous.language !== next.language) return true;
-  return watched.some((id) => previous.states[id] !== next.states[id]);
-}

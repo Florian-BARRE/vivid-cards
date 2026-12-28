@@ -33,7 +33,8 @@ import {
   type LedGroupCardConfig,
   type ResolvedLedGroupConfig,
 } from './config';
-import { buildLedGroupModel, watchedChanged, type LedGroupModel } from './model';
+import { watchedChanged } from '../../core/watched';
+import { buildLedGroupModel, type LedGroupModel } from './model';
 import './vivid-led-group-details';
 import './vivid-led-group-editor';
 

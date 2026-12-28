@@ -2,7 +2,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { PilotIndex, pilotStub } from '../../core/pilot';
 import type { HomeAssistant, Rgb } from '../../core/hass-types';
 import { defineElement } from '../../core/register';
-import { formEditor } from '../../core/vivid-form-editor';
+import { formEditor } from '../../components/editor/vivid-form-editor';
 import { localize } from '../../i18n';
 import { formatWatts } from '../../components/vivid-light-header';
 import '../../components/vivid-power-history';

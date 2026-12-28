@@ -4,7 +4,7 @@ import { parseNumericState } from '../../core/entities';
 import { PilotIndex, pilotStub } from '../../core/pilot';
 import type { HomeAssistant, Rgb } from '../../core/hass-types';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
-import { formEditor } from '../../core/vivid-form-editor';
+import { formEditor } from '../../components/editor/vivid-form-editor';
 import { formatNumber, localize } from '../../i18n';
 import '../../components/vivid-climate-chart';
 import { VividFocusCard, type FocusHead } from './base';

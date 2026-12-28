@@ -1,7 +1,7 @@
 import { html, type TemplateResult } from 'lit';
 import type { HomeAssistant } from '../../core/hass-types';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
-import { formEditor } from '../../core/vivid-form-editor';
+import { formEditor } from '../../components/editor/vivid-form-editor';
 import { localize } from '../../i18n';
 import '../hyperhdr/vivid-hyperhdr-screen';
 import { CAPTURE_RGB, deviceName } from '../hyperhdr/model';

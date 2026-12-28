@@ -8,7 +8,7 @@ import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register
 import { localize } from '../../i18n';
 import { buttonReset, tokens } from '../../components/shared-styles';
 import { VividDialog } from '../../components/vivid-dialog';
-import { watchedChanged } from '../led-group/model';
+import { watchedChanged } from '../../core/watched';
 import {
   HYPERHDR_CARD,
   resolveHyperHdrConfig,

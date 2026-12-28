@@ -5,12 +5,12 @@ import { glowVars } from '../../core/glow';
 import type { HomeAssistant, LovelaceGridOptions } from '../../core/hass-types';
 import { resolveColorBar, type ColorBar } from '../../core/light';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
-import { formEditor } from '../../core/vivid-form-editor';
+import { formEditor } from '../../components/editor/vivid-form-editor';
 import { buttonReset, tokens } from '../../components/shared-styles';
 import '../../components/vivid-light-tile';
 import '../../components/vivid-wled-panel';
 import { findWledEntities, type WledEntities } from '../../integrations/wled';
-import { watchedChanged } from '../led-group/model';
+import { watchedChanged } from '../../core/watched';
 import { STATIC_EFFECTS, resolveLightCard, type ResolvedLightCard } from './config';
 
 export const LIGHT_CARD = 'vivid-light-card';

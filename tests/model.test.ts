@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GROUP_ID, SPOTS_GROUP_ID, createMockHass } from '../dev/mock-hass';
 import { resolveConfig } from '../src/cards/led-group/config';
-import { buildLedGroupModel, watchedChanged } from '../src/cards/led-group/model';
+import { buildLedGroupModel } from '../src/cards/led-group/model';
+import { watchedChanged } from '../src/core/watched';
 import { expandGroup, siblingEntities } from '../src/core/entities';
 import { readWatts, resolvePowerSource } from '../src/integrations/power';
 import { findWledEntities } from '../src/integrations/wled';

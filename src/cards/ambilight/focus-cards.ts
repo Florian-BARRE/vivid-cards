@@ -10,7 +10,7 @@ import { openMoreInfo } from '../../core/actions';
 import { glowVars } from '../../core/glow';
 import type { HomeAssistant, LovelaceGridOptions } from '../../core/hass-types';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
-import { formEditor, type FormField } from '../../core/vivid-form-editor';
+import { formEditor, type FormField } from '../../components/editor/vivid-form-editor';
 import { localize, type StringKey } from '../../i18n';
 import { VividAmbilightRail } from '../led-group/vivid-ambilight-rail';
 import { resolveAmbilightConfig, type AmbilightCardConfig } from './config';
