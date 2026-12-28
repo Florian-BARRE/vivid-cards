@@ -51,7 +51,8 @@ A version such as `0.12.0-beta.1` is published as a **pre-release**: HACS
 offers it only with "Show beta versions" turned on, so betas can be tested
 from HACS before the final version.
 
-A release drafted by hand on GitHub works too: the **Release** workflow attaches
-the bundle to it.
+This workflow is the only way a version is published, and it publishes
+nothing unless the checks pass. A release drafted by hand on GitHub gets no
+bundle: bump the version instead.
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md) for the architecture and conventions.

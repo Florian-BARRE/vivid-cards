@@ -90,12 +90,11 @@ its room.
 
 ## Tests
 
-| Folder             | Holds                                                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/<path>/…`   | Behaviour tests at the path of what they test (`tests/energy/data.test.ts` for `src/energy/data.ts`).                                                     |
-| `tests/*.test.ts`  | The tests written before the mirror rule; a file moves to its mirrored path when it is next reworked.                                                     |
-| `tests/structure/` | Structure guards: `imports/` (layers), `tree/` (file size), `content/` (file header, requests sent from `core/request` only); frozen lists in `ratchet/`. |
-| `tests/support/`   | Shared test code, named for what it provides (`source-tree.ts`, `fixtures/`). Holds no test.                                                              |
+| Folder             | Holds                                                                                                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/<path>/…`   | Behaviour tests at the path of what they test (`tests/energy/data.test.ts` for `src/energy/data.ts`).                                                                                          |
+| `tests/structure/` | Structure guards: `imports/` (layers), `tree/` (file size, names, tests at their mirrored path), `content/` (file header, requests sent from `core/request` only); frozen lists in `ratchet/`. |
+| `tests/support/`   | Shared test code, named for what it provides (`source-tree.ts`, `fixtures/`). Holds no test.                                                                                                   |
 
 Tests run in Node without a DOM: models, configs and editor helpers are
 tested; elements are checked by eye on the preview pages (`npm run dev`).

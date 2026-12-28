@@ -36,6 +36,8 @@ and stops what it started before it reports:
 
 ## Rules of this project
 
+- A test sits at the path of what it tests (`tests/energy/data.test.ts` for `src/energy/data.ts`) and is named
+  after its subject, never a version or a ticket.
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before changing the code: the layout, how to add a card or a badge.
 - Code, comments and commit messages in English ([Conventional Commits](https://www.conventionalcommits.org/));
   every text shown to the user exists in English and in French (`src/i18n/`).
@@ -52,7 +54,8 @@ and stops what it started before it reports:
   consumption) in code, preview data, tests or documentation: examples are made up.
 - `npm run deploy` copies the bundle into a real Home Assistant: ask the owner first.
 - On `main`, a new `version` in `package.json` publishes a release (the **Auto release** workflow): change it
-  only with the owner's agreement. A change of a workflow in `.github/` is the owner's to merge.
+  only with the owner's agreement. A change of a workflow in `.github/` is the owner's to merge; actions
+  stay pinned to a commit, with the version in a comment.
 
 ## Documents
 

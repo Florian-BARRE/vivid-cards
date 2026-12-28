@@ -1,6 +1,9 @@
-// Rewrites the ratchet lists of the structure guards (tests/structure/ratchet/)
-// from the code as it is. Run it after bringing a file back to the rule, then
-// commit the shorter list: a list never grows.
+/* ====== Code Summary ======
+ * Rewrites the ratchet lists of the structure guards (tests/structure/ratchet/)
+ * from the code as it is. Run it after bringing a file back to the rule, then
+ * commit the shorter list; the guards refuse to write a longer one.
+ */
+
 import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 

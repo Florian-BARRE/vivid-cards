@@ -15,12 +15,19 @@ All notable changes to this project are documented here. The format follows
 - A failed history or statistics request is logged once in the browser
   console (`[vivid-cards] request "…" failed`); the cards behave as before.
 
-### Internal
+- The example date in the error message of a wrong invoice, and every tariff,
+  invoice and consumption value of the preview pages, the tests and the
+  documentation examples: all made up.
+- Development: structure guards (layers, file size, file header, names, tests
+  at the path of what they test, requests sent from one place) and contract
+  tests with Vivid Pilot; `AGENTS.md` and an architecture page; workflow
+  actions pinned to a commit, with permissions per job.
 
-- Structure guards (layers, file size, file header) and contract tests with
-  Vivid Pilot; `AGENTS.md` and an architecture page. The tariff, invoices and
-  consumption of the preview pages, the tests and the documentation examples
-  are made up (the example date of the invoice error message too).
+### Removed
+
+- The **Release** workflow, which attached the bundle to a release drafted by
+  hand: the **Auto release** workflow is the only way a version is published.
+  What it publishes is unchanged.
 
 ## [1.5.0] - 2026-11-16
 
