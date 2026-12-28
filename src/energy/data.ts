@@ -10,7 +10,8 @@ import { pilotCategoryName } from '../i18n/pilot';
 import { resolveSlot, type ParsedSlot } from '../core/slots';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import type { HomeAssistant } from '../core/hass-types';
-import { requestHass } from '../core/request';
+import { logFailure } from '../core/log';
+import { RequestError, requestHass } from '../core/request';
 import { addDays, buildDays, dateKey, dateStart, type Change, type DayRecord } from './days';
 import type { Tariff } from './tariff';
 
@@ -249,7 +250,7 @@ export const ENERGY_REFRESH_MS = 15 * 60_000;
 
 /**
  * Why a card has no data, as a closed set the cards translate: the raw error
- * of a failed request is logged by `core/request`, never shown.
+ * goes to the console (`core/request`, `core/log`), never to the screen.
  */
 export type EnergyError = 'no_source' | 'failed';
 
@@ -308,8 +309,10 @@ export class EnergyController implements ReactiveController {
       if (session !== this.session) return;
       this.data = data;
       this.error = data.energyId ? undefined : 'no_source';
-    } catch {
-      // The request already logged its error (core/request).
+    } catch (error) {
+      // A failed request is already logged; anything else (an answer the
+      // cards cannot read) is logged here, so no failure is silent.
+      if (!(error instanceof RequestError)) logFailure('energy data could not be read', error);
       if (session !== this.session) return;
       this.error = 'failed';
     } finally {

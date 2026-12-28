@@ -53,7 +53,34 @@ describe('EnergyController', () => {
     expect(controller.error).toBe('failed');
     expect(controller.loading).toBe(false);
     expect(renders()).toBe(1);
+    expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('energy/get_prefs'), raw);
+  });
+
+  it.each([
+    ['energy preferences that are not a list', { energy_sources: 42 }, {}],
+    [
+      'statistics that are not rows',
+      { energy_sources: [{ type: 'grid', flow_from: [{ stat_energy_from: 'sensor.e' }] }] },
+      { 'sensor.e': 'oops' },
+    ],
+  ])('logs %s and reports a failure', async (_case, prefs, statistics) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { host } = fakeHost();
+    const answer = ((message: Record<string, unknown>) =>
+      Promise.resolve(
+        message.type === 'energy/get_prefs' ? prefs : statistics,
+      )) as HomeAssistant['callWS'];
+    const controller = new EnergyController(host, () => inputs(answer));
+
+    await controller.load();
+
+    expect(controller.error).toBe('failed');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('energy data could not be read'),
+      expect.any(Error),
+    );
   });
 
   it('reports a home without an energy source', async () => {

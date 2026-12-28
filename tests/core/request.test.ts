@@ -1,12 +1,17 @@
 /* ====== Code Summary ======
  * Behaviour tests of requests to Home Assistant: the answer comes back, a
- * failure is logged once with its request type and thrown again, and a
- * `hass` without a connection fails with a named error.
+ * failure and a `hass` without a connection are each logged once and thrown
+ * as a named error.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HomeAssistant } from '../../src/core/hass-types';
-import { RequestUnavailableError, requestHass } from '../../src/core/request';
+import {
+  RequestError,
+  RequestFailedError,
+  RequestUnavailableError,
+  requestHass,
+} from '../../src/core/request';
 
 function hassWith(callWS?: (message: Record<string, unknown>) => Promise<unknown>): HomeAssistant {
   return { states: {}, callWS } as unknown as HomeAssistant;
@@ -22,13 +27,18 @@ describe('requestHass', () => {
     });
   });
 
-  it('logs a failure with the request type and throws it again', async () => {
+  it('logs a failure once with the request type and throws a named error', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const raw = new Error('timeout');
     const hass = hassWith(() => Promise.reject(raw));
 
-    await expect(requestHass(hass, { type: 'history/history_during_period' })).rejects.toBe(raw);
+    const error = await requestHass(hass, { type: 'history/history_during_period' }).catch(
+      (caught: unknown) => caught,
+    );
 
+    expect(error).toBeInstanceOf(RequestFailedError);
+    expect(error).toBeInstanceOf(RequestError);
+    expect((error as Error).cause).toBe(raw);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('history/history_during_period'),
@@ -36,9 +46,16 @@ describe('requestHass', () => {
     );
   });
 
-  it('fails with a named error when there is no connection', async () => {
-    await expect(requestHass(hassWith(), { type: 'energy/get_prefs' })).rejects.toBeInstanceOf(
-      RequestUnavailableError,
+  it('logs and fails with a named error when there is no connection', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const error = await requestHass(hassWith(), { type: 'energy/get_prefs' }).catch(
+      (caught: unknown) => caught,
     );
+
+    expect(error).toBeInstanceOf(RequestUnavailableError);
+    expect(error).toBeInstanceOf(RequestError);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('energy/get_prefs'), error);
   });
 });
