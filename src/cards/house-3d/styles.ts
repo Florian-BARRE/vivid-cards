@@ -128,7 +128,7 @@ export const house3dStyles: CSSResultGroup = [
       color: color-mix(
         in srgb,
         var(--item-colour, var(--primary-color, #03a9f4)) 65%,
-        var(--primary-text-color)
+        var(--primary-text-color, currentColor)
       );
     }
     .item.hover {

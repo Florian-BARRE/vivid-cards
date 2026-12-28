@@ -18,6 +18,7 @@ const en = {
   error_fetch: 'Home Assistant did not return the house package.',
   error_viewer: 'The 3D viewer could not be loaded. Reinstall or update Vivid Cards.',
   error_no_webgl: 'This browser cannot show 3D (WebGL is unavailable).',
+  error_context_lost: 'The browser closed the 3D view. Reload the page to show it again.',
   error_not_a_zip: 'This file is not a house package (a zip file is expected).',
   error_missing_file: 'This house package is incomplete: a file is missing.',
   error_invalid_manifest: 'The description of this house package cannot be read.',
@@ -51,6 +52,7 @@ const fr: HouseStrings = {
   error_viewer:
     'La visionneuse 3D n’a pas pu être chargée. Réinstallez ou mettez à jour Vivid Cards.',
   error_no_webgl: 'Ce navigateur ne peut pas afficher la 3D (WebGL indisponible).',
+  error_context_lost: 'Le navigateur a fermé la vue 3D. Rechargez la page pour la retrouver.',
   error_not_a_zip: 'Ce fichier n’est pas un paquet maison (un fichier zip est attendu).',
   error_missing_file: 'Ce paquet maison est incomplet : un fichier manque.',
   error_invalid_manifest: 'La description de ce paquet maison est illisible.',

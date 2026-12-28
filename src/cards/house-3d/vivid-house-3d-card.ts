@@ -144,6 +144,7 @@ export class VividHouse3dCard extends LitElement {
       const result = await HouseViewer.open(stage, bytes, {
         onPick: (id) => this.tap(id),
         onHover: (id) => (this._hover = id ?? undefined),
+        onContextLost: () => this.contextLost(),
       });
       if (stale()) {
         if (result.ok) result.viewer.dispose();
@@ -172,6 +173,15 @@ export class VividHouse3dCard extends LitElement {
     }
   }
 
+  /** The browser took the 3D view back: a fixed message, the list stays usable. */
+  private contextLost(): void {
+    const manifest = this._manifest;
+    logFailure('the 3D view was lost', new Error('WebGL context lost'));
+    this.closeViewer();
+    this._manifest = manifest;
+    this._failure = 'error_context_lost';
+  }
+
   private model(): HouseModel | undefined {
     return this.hass && this._manifest ? houseModel(this.hass, this._manifest) : undefined;
   }
@@ -188,7 +198,9 @@ export class VividHouse3dCard extends LitElement {
   }
 
   protected override shouldUpdate(changed: PropertyValues<this>): boolean {
-    if (!this.hass || !this._config) return changed.has('_config');
+    if (!this._config) return false;
+    // Without `hass` yet, the stage is still drawn: the view loads into it.
+    if (!this.hass) return true;
     if (changed.size === 1 && changed.has('hass')) {
       const previous = changed.get('hass') as HomeAssistant | undefined;
       return (
@@ -243,7 +255,7 @@ export class VividHouse3dCard extends LitElement {
   protected override render() {
     const config = this._config;
     const hass = this.hass;
-    if (!config || !hass) return nothing;
+    if (!config) return nothing;
     const model = this.model();
     const hovered = model?.items.find((item) => item.id === this._hover);
     const message = this._failure

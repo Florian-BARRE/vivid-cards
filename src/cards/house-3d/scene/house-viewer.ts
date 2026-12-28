@@ -29,6 +29,12 @@ export type OpenResult =
   | { ok: true; viewer: HouseViewer; manifest: HouseManifest }
   | { ok: false; category: ViewerFailureCategory; cause: unknown; manifest?: HouseManifest };
 
+/** What the viewer tells the card. */
+export interface ViewerHandlers extends PickerHandlers {
+  /** The browser took the 3D view back: the viewer draws nothing any more. */
+  onContextLost(): void;
+}
+
 /** The longest step of a fade, so a tab that slept does not jump. */
 const MAX_STEP_SECONDS = 0.1;
 
@@ -42,7 +48,7 @@ export class HouseViewer {
   private constructor(
     private readonly view: SceneView,
     private readonly scene: HouseScene,
-    handlers: PickerHandlers,
+    handlers: ViewerHandlers,
   ) {
     this.picker = new Picker(view.canvas, view.camera, scene, handlers);
   }
@@ -54,7 +60,7 @@ export class HouseViewer {
   static async open(
     container: HTMLElement,
     zipBytes: Uint8Array,
-    handlers: PickerHandlers,
+    handlers: ViewerHandlers,
   ): Promise<OpenResult> {
     let view: SceneView | undefined;
     let manifest: HouseManifest | undefined;
@@ -65,7 +71,7 @@ export class HouseViewer {
       // The view asks for frames while it is built, before the viewer exists.
       const frames = { request: (): void => undefined };
       try {
-        view = new SceneView(container, () => frames.request());
+        view = new SceneView(container, () => frames.request(), handlers.onContextLost);
       } catch (cause) {
         return { ok: false, category: 'no-webgl', cause, manifest };
       }

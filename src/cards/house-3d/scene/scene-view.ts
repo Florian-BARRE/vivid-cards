@@ -124,12 +124,15 @@ export class SceneView {
 
   /**
    * `container` is the element the canvas fills; `onChange` is called when
-   * the picture must be drawn again (the view turned, the size changed).
+   * the picture must be drawn again (the view turned, the size changed);
+   * `onContextLost` when the browser took the WebGL context back (memory
+   * needed elsewhere, too many 3D views): nothing can be drawn after that.
    * Throws when the browser gives no WebGL.
    */
   constructor(
     private readonly container: HTMLElement,
     private readonly onChange: () => void,
+    onContextLost: () => void,
   ) {
     this.renderer = new WebGLRenderer({ antialias: false });
     this.renderer.outputColorSpace = SRGBColorSpace;
@@ -156,6 +159,7 @@ export class SceneView {
     // The wheel scrolls the dashboard until the view was touched: it zooms after that.
     this.controls.enableZoom = false;
     const options = { signal: this.stop.signal };
+    this.canvas.addEventListener('webglcontextlost', onContextLost, options);
     this.canvas.addEventListener('pointerdown', () => (this.controls.enableZoom = true), options);
     this.canvas.addEventListener('pointerleave', () => (this.controls.enableZoom = false), options);
 
