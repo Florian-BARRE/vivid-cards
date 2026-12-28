@@ -1,30 +1,41 @@
+# ====== Code Summary ======
+# Automatic release, the only way a version is published: when main carries a
+# package.json version that has no release yet, run the quality gate (ci.yml),
+# then build the bundle and publish the release vX.Y.Z with the matching
+# CHANGELOG entry as notes and vivid-cards.js attached, which HACS installs.
+# A semver pre-release version (0.12.0-beta.1) becomes a GitHub pre-release.
+# Nothing is published when the gate fails.
+# Actions are pinned to a commit; the comment names the version.
+
 name: Auto release
 
-# A version in package.json without a matching tag means a release is due:
-# check, build, create the release with the changelog entry and attach
-# vivid-cards.js, which HACS installs; a semver pre-release version becomes a
-# GitHub pre-release. Releases created here do not trigger the
-# Release workflow (GitHub does not chain workflows on the built-in token), so
-# the bundle is attached here.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: auto-release
   cancel-in-progress: false
 
 jobs:
+  check:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   release:
+    needs: check
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+
       - name: Find the version to release
         id: version
         env:
@@ -38,40 +49,44 @@ jobs:
           else
             echo "due=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-node@v7
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.version.outputs.due == 'true'
         with:
           node-version: 22
           cache: npm
-      - if: steps.version.outputs.due == 'true'
-        run: npm ci
-      - if: steps.version.outputs.due == 'true'
-        run: npm run check
+
+      - name: Build the bundle
+        if: steps.version.outputs.due == 'true'
+        run: npm ci && npm run build
+
       - name: Release notes from the changelog
         if: steps.version.outputs.due == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          version="${{ steps.version.outputs.tag }}"
-          awk -v version="${version#v}" '
+          awk -v version="${TAG#v}" '
             $0 ~ "^## \\[" version "\\]" { found = 1; next }
             found && /^## \[/ { exit }
             found { print }
           ' CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then
-            echo "CHANGELOG.md has no entry for ${version}" >&2
+            echo "CHANGELOG.md has no entry for ${TAG}" >&2
             exit 1
           fi
+
       - name: Create the release
         if: steps.version.outputs.due == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          tag="${{ steps.version.outputs.tag }}"
           # A semver pre-release (0.12.0-beta.1) is published as a pre-release:
           # HACS shows it only with "Show beta versions".
           prerelease=()
-          if [[ "${tag}" == *-* ]]; then prerelease=(--prerelease); fi
-          gh release create "${tag}" dist/vivid-cards.js \
+          if [[ "${TAG}" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "${TAG}" dist/vivid-cards.js \
             --target "${GITHUB_SHA}" \
-            --title "${tag}" \
+            --title "${TAG}" \
             --notes-file notes.md \
             "${prerelease[@]}"
