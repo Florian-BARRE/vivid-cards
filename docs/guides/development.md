@@ -23,6 +23,15 @@ their own simulated firmware: `/dev/ambilight.html`, `/dev/hyperhdr.html` and
 `/dev/air-station.html` (add `?details&tab=…` to open the details on a tab,
 `?editor` for the visual editor, `?lang=fr`, `?theme=light`).
 
+## Tests and structure guards
+
+`npm test` runs the behaviour tests (models, configs, editor helpers; no DOM)
+and the structure guards of `tests/structure/`: imports follow the layers, a
+source file has its header and stays under 400 lines. What predates a rule is
+frozen in `tests/structure/ratchet/`; once a file follows the rule again,
+`npm run ratchet` rewrites the lists and the shorter one is committed. The
+layers and the rules are in [the architecture page](../architecture.md).
+
 ## Testing on your Home Assistant
 
 1. Copy `.env.example` to `.env.local` and set `VIVID_DEPLOY_DIR` to your

@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Electricity cards**: when Home Assistant fails to return the energy data,
+  the card shows a translated message ("Home Assistant did not return the
+  energy data.") instead of the raw text of the error, which goes to the
+  browser console.
+- A failed history or statistics request is logged once in the browser
+  console (`[vivid-cards] request "…" failed`); the cards behave as before.
+
+### Internal
+
+- Structure guards (layers, file size, file header) and contract tests with
+  Vivid Pilot; `AGENTS.md` and an architecture page; the preview data no
+  longer carries personal references.
+
 ## [1.5.0] - 2026-11-16
 
 ### Changed
