@@ -5,8 +5,10 @@
  *     a static import would put three.js in the bundle every card loads.
  *   - It imports nothing of the rest of `src/`: a shared module would make
  *     the file loaded on demand load the main bundle a second time.
- * Types are free both ways (`import type` leaves no code). Scope: the
- * imports written in `src/`; it does not read the built files.
+ * Types are free both ways (`import type` and `export type` leave no code).
+ * Scope: the imports and re-exports written in `src/` (`import x from`,
+ * `import './x'`, `export … from`, `import()`); it does not read the built
+ * files.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -16,8 +18,10 @@ const CARD = 'src/cards/house-3d/';
 const LAZY_FOLDERS = [`${CARD}scene/`, `${CARD}package/`];
 /** The only modules the lazy part may take from outside itself. */
 const LAZY_DEPENDENCIES = /^(three|three\/addons\/.+|fflate)$/;
-/** `import ... from '...'` with code in it (`import type` is left out). */
-const STATIC_IMPORT = /^import\s+(?!type\b)[^;]*?\bfrom\s+'([^']+)'/gms;
+/** `import … from '…'` and `import '…'`, with code in them (`import type` is left out). */
+const IMPORT = /^import\s+(?!type\b)(?:[^;'"]*?\bfrom\s+)?'([^']+)'/gms;
+/** `export * from '…'`, `export * as x from '…'`, `export { … } from '…'` (not `export type`). */
+const REEXPORT = /^export\s+(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s*from\s+'([^']+)'/gms;
 const DYNAMIC_IMPORT = /\bimport\(\s*'([^']+)'\s*\)/g;
 
 function isLazy(path: string): boolean {
@@ -26,6 +30,11 @@ function isLazy(path: string): boolean {
 
 function specifiers(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].map((match) => match[1] ?? '');
+}
+
+/** Every module a file loads with its own code: imported or re-exported. */
+function staticSpecifiers(text: string): string[] {
+  return [...specifiers(text, IMPORT), ...specifiers(text, REEXPORT)];
 }
 
 /** The path under `src/` a relative specifier reaches, without its extension. */
@@ -55,7 +64,7 @@ describe('the 3D part of the house card is loaded on demand', () => {
     const leaks = files
       .filter((file) => !isLazy(file.path))
       .flatMap((file) =>
-        specifiers(file.text, STATIC_IMPORT)
+        staticSpecifiers(file.text)
           .filter((specifier) => specifier.startsWith('.'))
           .filter((specifier) => isLazy(`${reached(file.path, specifier)}.ts`))
           .map((specifier) => `${file.path} -> ${specifier}`),
@@ -67,7 +76,7 @@ describe('the 3D part of the house card is loaded on demand', () => {
     const heavy = files
       .filter((file) => !isLazy(file.path))
       .flatMap((file) =>
-        [...specifiers(file.text, STATIC_IMPORT), ...specifiers(file.text, DYNAMIC_IMPORT)]
+        [...staticSpecifiers(file.text), ...specifiers(file.text, DYNAMIC_IMPORT)]
           .filter((specifier) => LAZY_DEPENDENCIES.test(specifier))
           .map((specifier) => `${file.path} -> ${specifier}`),
       );
@@ -78,7 +87,7 @@ describe('the 3D part of the house card is loaded on demand', () => {
     const outside = files
       .filter((file) => isLazy(file.path))
       .flatMap((file) =>
-        specifiers(file.text, STATIC_IMPORT)
+        staticSpecifiers(file.text)
           .filter((specifier) =>
             specifier.startsWith('.')
               ? !isLazy(`${reached(file.path, specifier)}.ts`)
@@ -87,5 +96,47 @@ describe('the 3D part of the house card is loaded on demand', () => {
           .map((specifier) => `${file.path} -> ${specifier}`),
       );
     expect(outside, 'A module shared with the main bundle would load it twice.').toEqual([]);
+  });
+});
+
+describe('what the guard reads', () => {
+  it('sees every way a file loads the code of another', () => {
+    const text = [
+      "import { a } from './a';",
+      "import b, { type B } from './b';",
+      'import {',
+      '  c,',
+      "} from './c';",
+      "import './d';",
+      "import * as e from 'three';",
+      "export * from './f';",
+      "export * as g from './g';",
+      "export { h } from './h';",
+      'export {',
+      '  i,',
+      "} from './i';",
+    ].join('\n');
+    expect(staticSpecifiers(text)).toEqual([
+      './a',
+      './b',
+      './c',
+      './d',
+      'three',
+      './f',
+      './g',
+      './h',
+      './i',
+    ]);
+  });
+
+  it('leaves out what carries no code', () => {
+    const text = [
+      "import type { A } from './a';",
+      "export type { B } from './b';",
+      "export const text = 'three';",
+      "const later = () => import('./c');",
+      "// import { d } from './d';",
+    ].join('\n');
+    expect(staticSpecifiers(text)).toEqual([]);
   });
 });
