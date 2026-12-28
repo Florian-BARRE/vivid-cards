@@ -76,15 +76,35 @@ export function importEdges(files: readonly SourceFile[] = sourceFiles()): Impor
 /** Set `VIVID_RATCHET=write` to rewrite the ratchet lists from the code as it is. */
 const WRITE_RATCHETS = process.env.VIVID_RATCHET === 'write';
 
+/** What `current` has that `frozen` did not allow: new entries, or larger sizes. */
+function growth(frozen: unknown, current: unknown): string[] {
+  if (Array.isArray(frozen) && Array.isArray(current)) {
+    return current.filter((entry) => !frozen.includes(entry)).map(String);
+  }
+  const before = frozen as Record<string, number>;
+  return Object.entries(current as Record<string, number>)
+    .filter(([key, size]) => !(key in before) || size > (before[key] ?? 0))
+    .map(([key, size]) => `${key}: ${size}`);
+}
+
 /**
  * A ratchet list: what does not follow a rule yet, frozen in a JSON file of
- * `tests/structure/ratchet/`. Returns the frozen value; with
- * `VIVID_RATCHET=write`, first replaces it by `current`.
+ * `tests/structure/ratchet/`. Returns the frozen value. With
+ * `VIVID_RATCHET=write`, first replaces it by `current`, and refuses when
+ * that would make the list grow: a list only shrinks.
  */
 export function ratchet<T>(name: string, current: T): T {
   const file = join(REPOSITORY_ROOT, 'tests', 'structure', 'ratchet', `${name}.json`);
-  if (WRITE_RATCHETS) writeFileSync(file, `${JSON.stringify(current, null, 2)}\n`);
-  return JSON.parse(readFileSync(file, 'utf8')) as T;
+  const frozen = JSON.parse(readFileSync(file, 'utf8')) as T;
+  if (!WRITE_RATCHETS) return frozen;
+  const grown = growth(frozen, current);
+  if (grown.length > 0) {
+    throw new Error(
+      `The ratchet list "${name}" would grow; fix the code instead:\n  ${grown.join('\n  ')}`,
+    );
+  }
+  writeFileSync(file, `${JSON.stringify(current, null, 2)}\n`);
+  return current;
 }
 
 /** How to shorten a ratchet list once the code follows the rule. */
