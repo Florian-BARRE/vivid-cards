@@ -1,7 +1,8 @@
 // Copies the built bundle into a Home Assistant `www` folder (Samba share,
-// mounted volume…). The target comes from VIVID_DEPLOY_DIR, read from the
+// mounted volume…): `vivid-cards.js` and the files it loads on demand, which
+// must sit beside it. The target comes from VIVID_DEPLOY_DIR, read from the
 // environment or from `.env.local`.
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -41,9 +42,10 @@ if (!existsSync(bundle)) {
 
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 mkdirSync(target, { recursive: true });
-copyFileSync(bundle, join(target, 'vivid-cards.js'));
+const files = readdirSync(join(root, 'dist')).filter((name) => name.endsWith('.js'));
+for (const name of files) copyFileSync(join(root, 'dist', name), join(target, name));
 
-console.info(`Copied vivid-cards.js (v${version}) to ${target}`);
+console.info(`Copied ${files.join(', ')} (v${version}) to ${target}`);
 console.info(
   `Dashboard resource: /local/vivid-cards/vivid-cards.js?v=${version}-${Date.now()} (JavaScript module)`,
 );
