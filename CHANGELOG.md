@@ -18,8 +18,9 @@ All notable changes to this project are documented here. The format follows
 ### Internal
 
 - Structure guards (layers, file size, file header) and contract tests with
-  Vivid Pilot; `AGENTS.md` and an architecture page; the preview data no
-  longer carries personal references.
+  Vivid Pilot; `AGENTS.md` and an architecture page. The tariff, invoices and
+  consumption of the preview pages, the tests and the documentation examples
+  are made up (the example date of the invoice error message too).
 
 ## [1.5.0] - 2026-11-16
 

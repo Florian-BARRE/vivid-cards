@@ -51,8 +51,10 @@ which reads the entity domains of the badges it hosts. The list only shrinks.
   resting state and the element shows it.
 - **A request to Home Assistant that fails** (history, statistics, energy
   preferences) leaves the card without that part, or with a fixed, translated
-  message. The raw error goes to the browser console
-  (`[vivid-cards] …`), never to the screen.
+  message. Every request goes through `src/core/request.ts`, which logs the
+  failure once and throws a `RequestError`; an answer the cards cannot read is
+  logged by the caller (`src/core/log.ts`). The raw error goes to the browser
+  console (`[vivid-cards] …`), never to the screen, and no failure is silent.
 - **Work is bounded**: history is read over a fixed window (24 hours, 7 days,
   the billing cycles shown), refreshed on a timer that stops when the element
   leaves the page; energy requests are cached five minutes.
@@ -88,12 +90,12 @@ its room.
 
 ## Tests
 
-| Folder             | Holds                                                                                                             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `tests/<path>/…`   | Behaviour tests at the path of what they test (`tests/energy/data.test.ts` for `src/energy/data.ts`).             |
-| `tests/*.test.ts`  | The tests written before the mirror rule; a file moves to its mirrored path when it is next reworked.             |
-| `tests/structure/` | Structure guards: `imports/` (layers), `tree/` (file size), `content/` (file header); frozen lists in `ratchet/`. |
-| `tests/support/`   | Shared test code, named for what it provides (`source-tree.ts`, `fixtures/`). Holds no test.                      |
+| Folder             | Holds                                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/<path>/…`   | Behaviour tests at the path of what they test (`tests/energy/data.test.ts` for `src/energy/data.ts`).                                                     |
+| `tests/*.test.ts`  | The tests written before the mirror rule; a file moves to its mirrored path when it is next reworked.                                                     |
+| `tests/structure/` | Structure guards: `imports/` (layers), `tree/` (file size), `content/` (file header, requests sent from `core/request` only); frozen lists in `ratchet/`. |
+| `tests/support/`   | Shared test code, named for what it provides (`source-tree.ts`, `fixtures/`). Holds no test.                                                              |
 
 Tests run in Node without a DOM: models, configs and editor helpers are
 tested; elements are checked by eye on the preview pages (`npm run dev`).
@@ -101,4 +103,4 @@ tested; elements are checked by eye on the preview pages (`npm run dev`).
 A ratchet list names what does not follow a rule yet (files over 400 lines,
 files without a `Code Summary` header, imports against the layers). A guard
 fails on a new entry and on a listed entry that is fixed; `npm run ratchet`
-rewrites the lists, and a list is only ever committed shorter.
+rewrites the lists and refuses to make one longer.

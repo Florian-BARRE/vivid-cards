@@ -10,7 +10,8 @@ src/
     entities.ts         Groups, device siblings, states.
     actions.ts          Service calls and HA events (more-info, haptics).
     action-handler.ts   Tap, hold and double tap actions (HA syntax plus details).
-    request.ts          Requests to Home Assistant; the one place a failure is logged.
+    request.ts          Requests to Home Assistant, sent and logged in one place.
+    log.ts              Failures go to the browser console, with one prefix.
     history.ts          History and statistics fetching, integration (pure math).
     watched.ts          Render only when a watched entity changed.
     color.ts, glow.ts   Light colors and badge tones (pure functions).
@@ -60,9 +61,10 @@ card works and the contract with Vivid Pilot are in
 - **No decorators.** Elements declare `static properties` and `declare` their
   fields, which keeps the toolchain simple.
 - **Fail softly, log once.** A request to Home Assistant goes through
-  `requestHass` (`core/request.ts`), which logs a failure to the console; the
-  element then shows a translated message or goes without that part, never the
-  text of an error.
+  `requestHass` (`core/request.ts`), which logs a failure to the console and
+  throws a `RequestError`; any other error a card catches is logged with
+  `logFailure` (`core/log.ts`). The element then shows a translated message or
+  goes without that part, never the text of an error.
 - **Small files that introduce themselves.** A file starts with a
   `====== Code Summary ======` comment and holds 400 lines at most; the
   structure guards hold the line for new code (older files are listed in
@@ -104,5 +106,5 @@ bundle. Merge only what was reviewed, since a version bump on `main` publishes.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
   `feat(led-group): …`, `fix(core): …`, `docs: …`, `chore: …`.
 - `npm run check` must pass before pushing; CI runs the same command.
-- The repository is public: preview data and tests use made-up names, ids and
-  amounts, never real ones.
+- The repository is public: preview data, tests and documentation use made-up
+  names, ids, prices, hours, dates and amounts, never real ones.

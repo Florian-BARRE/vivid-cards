@@ -48,8 +48,8 @@ and stops what it started before it reports:
 - Imports go down the layers of [`docs/architecture.md`](docs/architecture.md): a card never imports another card.
 - A request to Home Assistant goes through `src/core/request.ts`; the screen shows a translated message, never
   the text of an error.
-- This repository is public: no personal data (names, real meter or device ids, addresses, invoices) in code,
-  preview data, tests or documentation.
+- This repository is public: no personal data (names, real meter or device ids, addresses, tariffs, invoices,
+  consumption) in code, preview data, tests or documentation: examples are made up.
 - `npm run deploy` copies the bundle into a real Home Assistant: ask the owner first.
 - On `main`, a new `version` in `package.json` publishes a release (the **Auto release** workflow): change it
   only with the owner's agreement. A change of a workflow in `.github/` is the owner's to merge.
