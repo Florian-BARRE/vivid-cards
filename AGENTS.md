@@ -41,6 +41,8 @@ and stops what it started before it reports:
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before changing the code: the layout, how to add a card or a badge.
 - Code, comments and commit messages in English ([Conventional Commits](https://www.conventionalcommits.org/));
   every text shown to the user exists in English and in French (`src/i18n/`).
+- No agent signature in a commit: no `Agent:` trailer, no co-author line, no mention of Claude or of another
+  assistant, in the message as in the pull request.
 - A card is a pure, tested model (`model.ts`) and a view. Status badges extend `src/badges/base/`.
 - Options are checked in one place per card (`resolveConfig`); elements only see the resolved config.
 - Colors come from Home Assistant's theme variables and `src/components/shared-styles.ts`.
