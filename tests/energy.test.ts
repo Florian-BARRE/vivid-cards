@@ -33,7 +33,7 @@ const fail = (message: string): never => {
   throw new Error(message);
 };
 
-/** Flo's contract (Primeo, HP / HC). */
+/** An example contract (peak / off-peak). */
 const TARIFF: Tariff = resolveTariff(
   {
     peak: 0.1787,

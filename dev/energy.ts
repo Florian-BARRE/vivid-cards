@@ -4,7 +4,7 @@
  * `width` (stage width in px), `editor` (shows the bill card editor).
  */
 import { defineHaStubs } from './ha-stubs';
-import { ENERGY_AREAS, energyStates, FLO_TARIFF, withEnergy } from './energy-mock';
+import { ENERGY_AREAS, energyStates, EXAMPLE_TARIFF, withEnergy } from './energy-mock';
 import type { HomeAssistant } from '../src/core/hass-types';
 
 type CardElement = HTMLElement & {
@@ -45,7 +45,7 @@ function makeHass(options: Parameters<typeof withEnergy>[1] = {}): HomeAssistant
   } as unknown as HomeAssistant;
 }
 
-const T = FLO_TARIFF;
+const T = EXAMPLE_TARIFF;
 const ITEMS: {
   title: string;
   tag: string;

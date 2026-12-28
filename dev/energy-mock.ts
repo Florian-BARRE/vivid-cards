@@ -1,17 +1,17 @@
 /**
  * Energy data for the preview page: a Linky meter (daily kWh and cost, hourly
  * kWh when asked), the energy sensors Vivid Pilot generates per room and per
- * category, and Flo's contract.
+ * category, and an example contract.
  * Answers `energy/get_prefs` and `recorder/statistics_during_period` like Home
  * Assistant.
  */
 import type { HassEntity, HomeAssistant } from '../src/core/hass-types';
 
-export const ENERGY_STAT = 'linky:21497105635383';
-export const COST_STAT = 'linky:21497105635383_cost';
+export const ENERGY_STAT = 'linky:12345678901234';
+export const COST_STAT = 'linky:12345678901234_cost';
 
-/** Flo's tariff block (Primeo, peak / off-peak). */
-export const FLO_TARIFF = {
+/** An example tariff block (peak / off-peak). */
+export const EXAMPLE_TARIFF = {
   peak: 0.1787,
   off_peak: 0.1344,
   off_peak_hours: ['00:36-05:36', '14:06-17:06'],
