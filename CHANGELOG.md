@@ -16,6 +16,11 @@ All notable changes to this project are documented here. The format follows
   home: a made-up demonstration package is in `dev/assets/demo-house.zip`.
   A package is read within bounds (sizes, one manifest and one model, the
   number of lights and of lamps lit at once), listed on the card's page.
+- **A house package behind the sign-in**: with Vivid Pilot, the 3D house card
+  reads `/api/vivid_pilot/house/<name>.zip` with the account signed in on the
+  dashboard, with no token typed or stored; the file sits in
+  `vivid_pilot/houses/` and only signed-in users can read it. `/local/` still
+  works, and stays readable by anyone who knows the address.
 - The 3D part (three.js) is a second file, loaded on demand: the bundle the
   other cards load grows by the card's shell only. A release now attaches
   every `.js` file of the build; `npm run deploy` copies them all and removes

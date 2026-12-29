@@ -87,6 +87,8 @@ export interface HomeAssistant {
     serviceData?: Record<string, unknown>,
     target?: ServiceTarget,
   ): Promise<unknown>;
+  /** `fetch` of a path of this Home Assistant, as the signed-in user. */
+  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
   /** Websocket command; resolves with its result. */
   callWS?<T>(message: Record<string, unknown>): Promise<T>;
   /** `language` is the server's (household) language. */

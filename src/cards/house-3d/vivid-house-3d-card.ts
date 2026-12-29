@@ -16,7 +16,12 @@ import { openMoreInfo, toggleEntity } from '../../core/actions';
 import type { HomeAssistant, LovelaceGridOptions } from '../../core/hass-types';
 import { logFailure } from '../../core/log';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
-import { LocalFileError, fetchLocalFile, type LocalFileFailure } from '../../core/request';
+import {
+  LocalFileError,
+  fetchLocalFile,
+  fetchSignedInFile,
+  type LocalFileFailure,
+} from '../../core/request';
 import { watchedChanged } from '../../core/watched';
 import { localize } from '../../i18n';
 import { houseText, type HouseStringKey } from '../../i18n/house';
@@ -38,6 +43,7 @@ export const HOUSE_3D_CARD = 'vivid-house-3d-card';
 /** The fixed, translated message of each failure; the raw error goes to the console. */
 const FILE_MESSAGES: Record<LocalFileFailure, HouseStringKey> = {
   'not-found': 'error_not_found',
+  refused: 'error_refused',
   'too-large': 'error_too_large',
   failed: 'error_fetch',
 };
@@ -72,6 +78,8 @@ export class VividHouse3dCard extends LitElement {
   private viewer?: HouseViewer;
   /** Counts the loads: a load that is no longer the latest gives up. */
   private loadCount = 0;
+  /** A package behind the sign-in waits for `hass`, which sends the request. */
+  private waitingForHass = false;
   private watched: string[] = [];
   /** What the viewer last drew, so a render that changes nothing 3D draws nothing. */
   private drawn = '';
@@ -83,7 +91,7 @@ export class VividHouse3dCard extends LitElement {
   }
 
   static getStubConfig(): Record<string, unknown> {
-    return { package: '/local/my-home.zip' };
+    return { package: '/api/vivid_pilot/house/my-home.zip' };
   }
 
   setConfig(raw: unknown): void {
@@ -129,12 +137,17 @@ export class VividHouse3dCard extends LitElement {
     const stale = (): boolean => load !== this.loadCount;
     this.closeViewer();
     this._failure = undefined;
+    const hass = this.hass;
+    this.waitingForHass = config.signedIn && !hass;
+    if (this.waitingForHass) return;
     try {
-      // 1. The package, from Home Assistant's own site, within a size and a time.
-      const bytes = await fetchLocalFile(config.package, {
-        maxBytes: MAX_PACKAGE_BYTES,
-        timeoutMs: PACKAGE_TIMEOUT_MS,
-      });
+      // 1. The package, from Home Assistant's own site, within a size and a time;
+      //    as the signed-in user when it is behind the sign-in.
+      const bounds = { maxBytes: MAX_PACKAGE_BYTES, timeoutMs: PACKAGE_TIMEOUT_MS };
+      const bytes =
+        config.signedIn && hass
+          ? await fetchSignedInFile(hass, config.package, bounds)
+          : await fetchLocalFile(config.package, bounds);
       // 2. The 3D part: a file of its own, loaded by the first card on screen.
       const { HouseViewer } = await import('./scene/house-viewer');
       await this.updateComplete;
@@ -165,7 +178,10 @@ export class VividHouse3dCard extends LitElement {
     } catch (error) {
       if (stale()) return;
       if (error instanceof LocalFileError) {
-        this._failure = FILE_MESSAGES[error.reason];
+        this._failure =
+          config.signedIn && error.reason === 'not-found'
+            ? 'error_pilot_not_found'
+            : FILE_MESSAGES[error.reason];
         return;
       }
       logFailure('the 3D viewer could not be loaded', error);
@@ -199,6 +215,7 @@ export class VividHouse3dCard extends LitElement {
 
   protected override shouldUpdate(changed: PropertyValues<this>): boolean {
     if (!this._config) return false;
+    if (this.waitingForHass && this.hass) void this.load();
     // Without `hass` yet, the stage is still drawn: the view loads into it.
     if (!this.hass) return true;
     if (changed.size === 1 && changed.has('hass')) {

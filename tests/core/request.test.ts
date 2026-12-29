@@ -13,6 +13,7 @@ import {
   RequestFailedError,
   RequestUnavailableError,
   fetchLocalFile,
+  fetchSignedInFile,
   isLocalPath,
   requestHass,
 } from '../../src/core/request';
@@ -165,6 +166,83 @@ describe('fetchLocalFile', () => {
     const pending = failureOf('/local/slow.zip');
     await vi.advanceTimersByTimeAsync(OPTIONS.timeoutMs + 1);
     expect(((await pending) as LocalFileError).reason).toBe('failed');
+  });
+});
+
+describe('fetchSignedInFile', () => {
+  const OPTIONS = { maxBytes: 8, timeoutMs: 1000 };
+  const ADDRESS = '/api/vivid_pilot/house/home.zip';
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function hassAnswering(body: BodyInit | null, init?: ResponseInit) {
+    const fetchWithAuth = vi.fn((_path: string, _init?: RequestInit) =>
+      Promise.resolve(new Response(body, init)),
+    );
+    return { hass: { states: {}, fetchWithAuth } as unknown as HomeAssistant, fetchWithAuth };
+  }
+
+  async function failureOf(hass: HomeAssistant, path = ADDRESS): Promise<LocalFileError> {
+    return fetchSignedInFile(hass, path, OPTIONS).then(
+      () => Promise.reject(new Error('the read should have failed')),
+      (caught: unknown) => caught as LocalFileError,
+    );
+  }
+
+  it('reads the file as the signed-in user, never with a request of its own', async () => {
+    const plain = vi.fn();
+    vi.stubGlobal('fetch', plain);
+    const { hass, fetchWithAuth } = hassAnswering(new Uint8Array([4, 5]));
+    await expect(fetchSignedInFile(hass, ADDRESS, OPTIONS)).resolves.toEqual(
+      new Uint8Array([4, 5]),
+    );
+    expect(fetchWithAuth).toHaveBeenCalledTimes(1);
+    expect(fetchWithAuth.mock.calls[0]?.[0]).toBe(ADDRESS);
+    expect(fetchWithAuth.mock.calls[0]?.[1]).toMatchObject({ redirect: 'error' });
+    expect(plain).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [401, 'refused'],
+    [403, 'refused'],
+    [404, 'not-found'],
+    [413, 'too-large'],
+    [500, 'failed'],
+  ] as const)('names the answer %i as "%s"', async (status, reason) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { hass } = hassAnswering('401: Unauthorized /config/secret/path', { status });
+    const error = await failureOf(hass);
+    expect(error).toBeInstanceOf(LocalFileError);
+    expect(error.reason).toBe(reason);
+    expect(error.message).not.toContain('secret');
+  });
+
+  it('keeps the size bound', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { hass } = hassAnswering(new Uint8Array(9));
+    expect((await failureOf(hass)).reason).toBe('too-large');
+  });
+
+  it('never sends the session of the user to an address that leaves the site', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { hass, fetchWithAuth } = hassAnswering(new Uint8Array([1]));
+    expect((await failureOf(hass, '//example.org/api/vivid_pilot/house/home.zip')).reason).toBe(
+      'failed',
+    );
+    expect(fetchWithAuth).not.toHaveBeenCalled();
+  });
+
+  it('fails, without a request of its own, when hass cannot send one', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const plain = vi.fn();
+    vi.stubGlobal('fetch', plain);
+    const error = await failureOf({ states: {} } as unknown as HomeAssistant);
+    expect(error.reason).toBe('failed');
+    expect(plain).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });
 

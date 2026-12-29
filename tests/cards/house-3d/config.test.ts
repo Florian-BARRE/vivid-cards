@@ -20,6 +20,7 @@ describe('resolveHouse3dCard', () => {
   it('applies the defaults', () => {
     expect(resolveHouse3dCard({ type: TYPE, package: ' /local/my-home.zip ' })).toEqual({
       package: '/local/my-home.zip',
+      signedIn: false,
       name: undefined,
       height: DEFAULT_HEIGHT,
       ambience: 'auto',
@@ -36,6 +37,7 @@ describe('resolveHouse3dCard', () => {
     });
     expect(resolved).toEqual({
       package: '/local/homes/flat.zip?v=2',
+      signedIn: false,
       name: 'Home',
       height: MAX_HEIGHT,
       ambience: 'day',
@@ -43,6 +45,27 @@ describe('resolveHouse3dCard', () => {
     expect(resolveHouse3dCard({ type: TYPE, package: '/local/a.zip', height: 1 }).height).toBe(
       MIN_HEIGHT,
     );
+  });
+
+  it('reads a package served by Vivid Pilot as the signed-in user', () => {
+    const resolved = resolveHouse3dCard({
+      type: TYPE,
+      package: '/api/vivid_pilot/house/my-home.zip',
+    });
+    expect(resolved.package).toBe('/api/vivid_pilot/house/my-home.zip');
+    expect(resolved.signedIn).toBe(true);
+  });
+
+  it.each([
+    '/api/states',
+    '/api/vivid_pilot/house/../../states',
+    '/api/vivid_pilot/house/a/b.zip',
+    '/api/vivid_pilot/house/Home.zip',
+    '/API/vivid_pilot/house/home.zip',
+    '/api',
+  ])('refuses %s: the session of the user only goes to a house package', (address) => {
+    expect(packageAddress(address)).toBeUndefined();
+    expect(() => resolveHouse3dCard({ type: TYPE, package: address })).toThrow(/package/);
   });
 
   it('falls back on the default for an unknown ambience or a height that is no number', () => {

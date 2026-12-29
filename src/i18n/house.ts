@@ -14,6 +14,9 @@ const en = {
   reset_view: 'Back to the first view',
   view_label: '3D view of the home; every item is also in the list below',
   error_not_found: 'No house package at this address. Check the address in the card options.',
+  error_pilot_not_found:
+    'No house package at this address. Check the name of the file in vivid_pilot/houses, and that Vivid Pilot is installed and up to date.',
+  error_refused: 'Home Assistant refused to give the house package. Sign in again.',
   error_too_large: 'This house package is too large to be shown.',
   error_fetch: 'Home Assistant did not return the house package.',
   error_viewer: 'The 3D viewer could not be loaded. Reinstall or update Vivid Cards.',
@@ -27,7 +30,7 @@ const en = {
   error_invalid_model: 'The 3D model of this house package cannot be read.',
   option_package: 'Address of the house package',
   option_package_helper:
-    'A file Home Assistant serves itself: put the zip in the www folder of your configuration, then write /local/its-name.zip.',
+    'With Vivid Pilot, readable by signed-in users only: put the zip in vivid_pilot/houses in your configuration folder, then write /api/vivid_pilot/house/its-name.zip. Without it: the www folder and /local/its-name.zip, readable by anyone who knows the address.',
   option_name: 'Name',
   option_height: 'Height of the view',
   option_ambience: 'Ambience',
@@ -47,6 +50,9 @@ const fr: HouseStrings = {
   view_label: 'Vue 3D de la maison ; chaque élément est aussi dans la liste dessous',
   error_not_found:
     'Aucun paquet maison à cette adresse. Vérifiez l’adresse dans les options de la carte.',
+  error_pilot_not_found:
+    'Aucun paquet maison à cette adresse. Vérifiez le nom du fichier dans vivid_pilot/houses, et que Vivid Pilot est installé et à jour.',
+  error_refused: 'Home Assistant a refusé de donner le paquet maison. Reconnectez-vous.',
   error_too_large: 'Ce paquet maison est trop volumineux pour être affiché.',
   error_fetch: 'Home Assistant n’a pas renvoyé le paquet maison.',
   error_viewer:
@@ -61,7 +67,7 @@ const fr: HouseStrings = {
   error_invalid_model: 'Le modèle 3D de ce paquet maison est illisible.',
   option_package: 'Adresse du paquet maison',
   option_package_helper:
-    'Un fichier que Home Assistant sert lui-même : déposez le zip dans le dossier www de votre configuration, puis écrivez /local/son-nom.zip.',
+    'Avec Vivid Pilot, lisible par les seuls utilisateurs connectés : déposez le zip dans vivid_pilot/houses de votre dossier de configuration, puis écrivez /api/vivid_pilot/house/son-nom.zip. Sans lui : le dossier www et /local/son-nom.zip, lisible par quiconque connaît l’adresse.',
   option_name: 'Nom',
   option_height: 'Hauteur de la vue',
   option_ambience: 'Ambiance',

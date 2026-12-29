@@ -64,6 +64,11 @@ export function createHouseMock(language: string, dark: boolean): HouseMock {
     devices: {},
     language,
     themes: { darkMode: dark },
+    // Stands in for Vivid Pilot: the demonstration package behind the sign-in.
+    fetchWithAuth: (path, init) =>
+      path === '/api/vivid_pilot/house/demo-house.zip'
+        ? fetch('/dev/assets/demo-house.zip', init)
+        : Promise.resolve(new Response('404: Not Found', { status: 404 })),
     callService: async (_domain, service, _data, target) => {
       for (const entityId of [target?.entity_id ?? []].flat()) {
         if (service === 'toggle') flip(entityId);

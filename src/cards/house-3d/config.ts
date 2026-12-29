@@ -1,10 +1,12 @@
 /* ====== Code Summary ======
  * Options of the 3D house card, checked in one place: the address of the
- * house package (a file Home Assistant serves itself, never another site),
+ * house package (a file Home Assistant serves itself, never another site:
+ * public under `/local/`, or behind the sign-in when Vivid Pilot serves it),
  * the height of the view, its ambience and an optional title.
  */
 
 import type { LovelaceCardConfig } from '../../core/hass-types';
+import { isPilotHousePackage } from '../../core/pilot';
 import { isLocalPath } from '../../core/request';
 
 export const AMBIENCES = ['auto', 'day', 'evening'] as const;
@@ -23,7 +25,10 @@ export const MAX_PACKAGE_BYTES = 100 * 1024 * 1024;
 export const PACKAGE_TIMEOUT_MS = 30_000;
 
 export interface House3dCardConfig extends LovelaceCardConfig {
-  /** Address of the house package on this Home Assistant (`/local/my-home.zip`). */
+  /**
+   * Address of the house package on this Home Assistant: behind the sign-in
+   * (`/api/vivid_pilot/house/my-home.zip`) or public (`/local/my-home.zip`).
+   */
   package?: string;
   name?: string;
   /** Height of the 3D view, in pixels. */
@@ -34,6 +39,8 @@ export interface House3dCardConfig extends LovelaceCardConfig {
 
 export interface ResolvedHouse3dCard {
   package: string;
+  /** The package is behind the sign-in: it is read as the signed-in user. */
+  signedIn: boolean;
   name?: string;
   height: number;
   ambience: Ambience;
@@ -41,13 +48,16 @@ export interface ResolvedHouse3dCard {
 
 /**
  * The address when Home Assistant itself serves it: a path from the root of
- * the site (`/local/...`), so the card never fetches from another site.
+ * the site, so the card never fetches from another site. Under `/api/`, only
+ * the house packages of Vivid Pilot: the signed-in user's token is sent there
+ * and nowhere else.
  */
 export function packageAddress(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const address = value.trim();
   if (address.length === 0 || address.length > MAX_ADDRESS_LENGTH) return undefined;
   if (!isLocalPath(address)) return undefined;
+  if (/^\/api(\/|$)/i.test(address) && !isPilotHousePackage(address)) return undefined;
   return address;
 }
 
@@ -57,13 +67,14 @@ export function resolveHouse3dCard(raw: unknown): ResolvedHouse3dCard {
   const address = packageAddress(config.package);
   if (!address) {
     throw new Error(
-      'Set `package` to the address of a house package on this Home Assistant, such as /local/my-home.zip.',
+      'Set `package` to the address of a house package on this Home Assistant, such as /api/vivid_pilot/house/my-home.zip or /local/my-home.zip.',
     );
   }
   const height = Number(config.height);
   const name = typeof config.name === 'string' ? config.name.trim() : '';
   return {
     package: address,
+    signedIn: isPilotHousePackage(address),
     name: name || undefined,
     height: Number.isFinite(height)
       ? Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, Math.round(height)))

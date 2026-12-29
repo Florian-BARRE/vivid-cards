@@ -40,24 +40,48 @@ made for your home. Without Home Assistant, `npm run dev` then
 
 ## Configuration
 
-| Option     | Default            | Description                                                                            |
-| ---------- | ------------------ | -------------------------------------------------------------------------------------- |
-| `package`  | required           | Address of the house package on this Home Assistant, such as `/local/my-home.zip`.     |
-| `name`     | the package's name | Title.                                                                                 |
-| `height`   | `360`              | Height of the 3D view in pixels (200 to 900).                                          |
-| `ambience` | `auto`             | `day` (sun and shadows), `evening` (only the lights), or `auto`: day in a light theme. |
+| Option     | Default            | Description                                                                                    |
+| ---------- | ------------------ | ---------------------------------------------------------------------------------------------- |
+| `package`  | required           | Address of the house package on this Home Assistant: [see below](#where-to-keep-your-package). |
+| `name`     | the package's name | Title.                                                                                         |
+| `height`   | `360`              | Height of the 3D view in pixels (200 to 900).                                                  |
+| `ambience` | `auto`             | `day` (sun and shadows), `evening` (only the lights), or `auto`: day in a light theme.         |
 
 Every option is in the visual editor.
 
 The package is read from your Home Assistant only: an address that starts with
-`/` (never another site), within 100 MB and 30 seconds. To show a changed
+`/` (never another site, and under `/api/` only a house package of Vivid
+Pilot), within 100 MB and 30 seconds. To show a changed
 package, replace the file: the card asks Home Assistant whether it changed each
 time it loads.
 
-> **The `/local/` folder is public.** Home Assistant serves `config/www` without
-> asking who you are: anyone who can reach your Home Assistant and knows the
-> address can download the package, and with it the plan of your home. Keep it
-> to a network you trust, and give the file a name that cannot be guessed.
+## Where to keep your package
+
+A package of a real home tells its plan and what is in it. Two addresses work,
+and only the first one asks who reads it:
+
+| Address                             | Who can read the package                                           | Where the file goes                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `/api/vivid_pilot/house/<name>.zip` | Signed-in users of your Home Assistant only                        | `vivid_pilot/houses/<name>.zip` in the configuration folder (the one of `configuration.yaml`) |
+| `/local/<name>.zip`                 | **Anyone** who can reach your Home Assistant and knows the address | `www/<name>.zip` in the configuration folder                                                  |
+
+The first address is served by
+[Vivid Pilot](https://github.com/Florian-BARRE/vivid-pilot/blob/main/docs/guides/vivid-cards.md#house-packages),
+which must be installed, in a version that has it. The card reads it with the
+account signed in on the dashboard: no token is typed or stored. A name is made
+of lower-case letters, digits, `-` and `_`, then `.zip`.
+
+```yaml
+type: custom:vivid-house-3d-card
+package: /api/vivid_pilot/house/my-home.zip
+```
+
+Home Assistant itself has no folder for such a file behind its sign-in: `www`
+is served without asking who you are, and its media folder only takes sounds,
+videos and pictures. Keep `/local/` for the demonstration package, and remove
+from `www` a package you move behind the sign-in: the copy stays public. Behind
+the sign-in a package is protected, not encrypted, and is part of Home
+Assistant's backups.
 
 > **A package from someone else is to be read like dashboard code.** It chooses
 > the entities the card shows and the ones a tap switches: a package that names

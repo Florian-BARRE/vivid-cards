@@ -3,7 +3,8 @@
  * (`dev/assets/demo-house.zip`, written by `npm run demo:house`) and
  * simulated states, then its editor. The buttons stand in for the door and
  * window sensors. Query parameters: `package` (address of another package
- * on this server), `lang` (en, fr), `theme` (dark, light), `width` (px).
+ * on this server; `/api/vivid_pilot/house/demo-house.zip` reads the same one
+ * as a signed-in user, any other name there is not found), `lang` (en, fr), `theme` (dark, light), `width` (px).
  */
 import { defineHaStubs } from './ha-stubs';
 import { createHouseMock } from './house-3d-mock';

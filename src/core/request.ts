@@ -1,6 +1,7 @@
 /* ====== Code Summary ======
  * Requests to Home Assistant: over its WebSocket API (history, statistics,
- * energy preferences) and for a file it serves itself (`/local/...`). The
+ * energy preferences) and for a file it serves itself (`/local/...`, public,
+ * or a path behind the sign-in, read as the signed-in user). The
  * one place a request is sent and its failure logged: a refused or failed
  * request and a `hass` without a connection are both logged here, then
  * thrown as a `RequestError`. Callers catch it and degrade (a chart without
@@ -53,7 +54,7 @@ export async function requestHass<T>(
 }
 
 /** Why a file of Home Assistant could not be read; each has its own message on screen. */
-export type LocalFileFailure = 'not-found' | 'too-large' | 'failed';
+export type LocalFileFailure = 'not-found' | 'refused' | 'too-large' | 'failed';
 
 /** A file Home Assistant serves could not be read; `cause` is the raw error. */
 export class LocalFileError extends RequestError {
@@ -114,25 +115,33 @@ async function readBounded(response: Response, maxBytes: number): Promise<Uint8A
   return bytes;
 }
 
+/** Sends the request of a file; `init` carries the bounds every read shares. */
+type FileRequest = (path: string, init: RequestInit) => Promise<Response>;
+
 /**
- * Reads a file Home Assistant serves from its own site (`/local/...`), within
- * a size and a time. `path` starts at the root of the site: an address that
- * leaves it is refused, so no card fetches from elsewhere. A failure is
- * logged once, then thrown as a `LocalFileError`.
+ * Reads `path` with `send`, within a size and a time. `path` starts at the
+ * root of the site: an address that leaves it is refused, so no card fetches
+ * from elsewhere. A failure is logged once, then thrown as a `LocalFileError`.
  */
-export async function fetchLocalFile(path: string, options: LocalFileOptions): Promise<Uint8Array> {
+async function readFile(
+  path: string,
+  options: LocalFileOptions,
+  send: FileRequest,
+): Promise<Uint8Array> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), options.timeoutMs);
   try {
     if (!isLocalPath(path)) throw new LocalFileError('failed');
     // `no-cache` asks Home Assistant whether the file changed: a replaced file shows at once.
-    const response = await fetch(path, {
+    const response = await send(path, {
       signal: stop.signal,
       cache: 'no-cache',
       credentials: 'same-origin',
       redirect: 'error',
     });
     if (response.status === 404) throw new LocalFileError('not-found');
+    if (response.status === 401 || response.status === 403) throw new LocalFileError('refused');
+    if (response.status === 413) throw new LocalFileError('too-large');
     if (!response.ok) throw new LocalFileError('failed', `HTTP ${response.status}`);
     return await readBounded(response, options.maxBytes);
   } catch (error) {
@@ -142,4 +151,29 @@ export async function fetchLocalFile(path: string, options: LocalFileOptions): P
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Reads a file Home Assistant serves to anyone from its own site
+ * (`/local/...`), within a size and a time.
+ */
+export function fetchLocalFile(path: string, options: LocalFileOptions): Promise<Uint8Array> {
+  return readFile(path, options, (address, init) => fetch(address, init));
+}
+
+/**
+ * Reads a file Home Assistant serves behind its sign-in, as the user signed
+ * in: `hass` sends its own session token, so none is typed or stored. Same
+ * bounds and same failures as `fetchLocalFile`; a `hass` that cannot send
+ * such a request (a preview) fails like a request that did not answer.
+ */
+export function fetchSignedInFile(
+  hass: HomeAssistant,
+  path: string,
+  options: LocalFileOptions,
+): Promise<Uint8Array> {
+  return readFile(path, options, (address, init) => {
+    if (!hass.fetchWithAuth) throw new RequestUnavailableError(`file ${address}`);
+    return hass.fetchWithAuth(address, init);
+  });
 }

@@ -99,8 +99,13 @@ Categories: `light`, `led`, `switch`, `door`, `window`, `presence`,
 `vivid_pilot_label` and `vivid_pilot_category` and no node: the cards skip
 them.
 
-The 3D house card is outside this contract: its entities are named by the
-house package the user gives it, which describes one home.
+The 3D house card adds one address to this contract: Vivid Pilot serves a
+house package to signed-in users at `/api/vivid_pilot/house/<name>.zip`
+(`src/core/pilot/house-package.ts`; the same URL and shape of name are in
+Vivid Pilot's `const.py` and `house/package_view.py`), and the card reads it
+with `hass.fetchWithAuth`. Its entities are outside the
+contract: they are named by the house package the user gives it, which
+describes one home.
 
 `src/core/pilot/` is the only code that reads these attributes; cards and
 editors import its facade (`src/core/pilot/index.ts`). The values above are
