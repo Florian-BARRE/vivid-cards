@@ -72,6 +72,34 @@ describe('Picker', () => {
     expect(handlers.onPick).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['before', HOLD_MS - 30],
+    ['after', HOLD_MS + 50],
+  ])(
+    'answers once when a phone sends its menu before our delay, released %s it',
+    async (_when, releasedAt) => {
+      const { handlers, send } = await setUp();
+      send('pointerdown', CENTRE, CENTRE);
+      vi.advanceTimersByTime(HOLD_MS - 50);
+      expect(send('contextmenu', CENTRE, CENTRE).defaultPrevented).toBe(true);
+      vi.advanceTimersByTime(releasedAt - (HOLD_MS - 50));
+      send('pointerup', CENTRE, CENTRE);
+      vi.advanceTimersByTime(HOLD_MS * 2);
+      expect(handlers.onHold).toHaveBeenCalledExactlyOnceWith('desk-lamp');
+      expect(handlers.onPick).not.toHaveBeenCalled();
+    },
+  );
+
+  it('picks again at the next press after such a hold', async () => {
+    const { handlers, send } = await setUp();
+    send('pointerdown', CENTRE, CENTRE);
+    send('contextmenu', CENTRE, CENTRE);
+    send('pointerup', CENTRE, CENTRE);
+    send('pointerdown', CENTRE, CENTRE);
+    send('pointerup', CENTRE, CENTRE);
+    expect(handlers.onPick).toHaveBeenCalledExactlyOnceWith('desk-lamp');
+  });
+
   it('neither picks nor holds while the view is dragged', async () => {
     const { handlers, send } = await setUp();
     send('pointerdown', CENTRE, CENTRE);

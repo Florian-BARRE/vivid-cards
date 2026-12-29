@@ -21,9 +21,10 @@ component. `/dev/glow.html` puts them all side by side at full level.
 Vivid Cards read the standard Home Assistant theme variables. A few of their own
 can be set in a theme:
 
-| Variable                 | Default | Description                                     |
-| ------------------------ | ------- | ----------------------------------------------- |
-| `vivid-card-radius`      | `28px`  | Corner radius of dialogs.                       |
-| `vivid-card-tile-radius` | `22px`  | Corner radius of tiles and panels.              |
-| `vivid-card-chip-height` | `36px`  | Height of badges and controls (`30px` compact). |
-| `vivid-surface-color`    | theme   | Background of tiles, panels and badges.         |
+| Variable                  | Default | Description                                     |
+| ------------------------- | ------- | ----------------------------------------------- |
+| `vivid-card-radius`       | `28px`  | Corner radius of dialogs.                       |
+| `vivid-card-tile-radius`  | `22px`  | Corner radius of tiles and panels.              |
+| `vivid-card-chip-height`  | `36px`  | Height of badges and controls (`30px` compact). |
+| `vivid-card-marker-color` | `#fff`  | Ring of the markers of the 3D house card.       |
+| `vivid-surface-color`     | theme   | Background of tiles, panels and badges.         |

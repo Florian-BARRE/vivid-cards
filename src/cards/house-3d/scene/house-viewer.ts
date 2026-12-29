@@ -52,6 +52,7 @@ export class HouseViewer {
   private applied = false;
   private disposed = false;
   private restTimer: ReturnType<typeof setTimeout> | undefined;
+  private markersShown = true;
 
   private constructor(
     private readonly view: SceneView,
@@ -110,6 +111,14 @@ export class HouseViewer {
     this.requestFrame();
   }
 
+  /** Whether the card draws the markers; when it does not, nothing is worked out for them. */
+  setMarkers(shown: boolean): void {
+    if (shown === this.markersShown) return;
+    this.markersShown = shown;
+    clearTimeout(this.restTimer);
+    if (shown) this.requestFrame();
+  }
+
   resetView(): void {
     this.view.resetView();
   }
@@ -145,6 +154,7 @@ export class HouseViewer {
    * once the picture rests: while it turns, the last answer is kept.
    */
   private placeMarkers(checkHidden: boolean): void {
+    if (!this.markersShown) return;
     const { clientWidth, clientHeight } = this.view.canvas;
     this.handlers.onMarkers(
       this.anchors.place(this.view.camera, clientWidth, clientHeight, checkHidden),

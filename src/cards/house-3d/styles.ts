@@ -115,12 +115,12 @@ export const house3dStyles: CSSResultGroup = [
       box-sizing: border-box;
       border-radius: 50%;
       /* A light ring with a dark edge: readable on a bright wall and on a dark floor. */
-      border: 2px solid rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--vivid-card-marker-color, #fff);
       box-shadow:
         0 0 0 1px rgba(0, 0, 0, 0.45),
         inset 0 0 0 1px rgba(0, 0, 0, 0.45);
       background: rgba(0, 0, 0, 0.18);
-      opacity: 0.8;
+      opacity: 0.75;
     }
     .marker::after {
       content: '';
@@ -134,7 +134,6 @@ export const house3dStyles: CSSResultGroup = [
     }
     .marker.hover {
       opacity: 1;
-      border-color: #fff;
       box-shadow:
         0 0 0 1px rgba(0, 0, 0, 0.45),
         0 0 0 4px var(--vivid-focus),

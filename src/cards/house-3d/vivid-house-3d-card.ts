@@ -254,6 +254,7 @@ export class VividHouse3dCard extends LitElement {
     const model = this.model();
     this.watched = model?.watched ?? [];
     if (!this.viewer || !this._config || !model) return;
+    this.viewer.setMarkers(this._config.markers);
     const setting = this._config.ambience;
     const ambience =
       setting === 'auto' ? (this.hass?.themes?.darkMode === false ? 'day' : 'evening') : setting;

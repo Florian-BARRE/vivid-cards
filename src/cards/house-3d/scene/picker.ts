@@ -101,6 +101,10 @@ export class Picker {
         const id = this.itemAt(event);
         if (!id) return;
         event.preventDefault();
+        // A phone may send it before our own delay ends: the press under way is
+        // held from now on, so neither its timer nor its release answers again.
+        this.endHold();
+        this.held = true;
         handlers.onHold(id);
       },
       options,
