@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0-beta.1] - 2026-12-29
+
 ### Added
 
 - **3D house card** (`vivid-house-3d-card`): a 3D view of a home read from a
