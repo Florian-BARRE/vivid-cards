@@ -46,6 +46,7 @@ made for your home. Without Home Assistant, `npm run dev` then
 | `name`     | the package's name | Title.                                                                                         |
 | `height`   | `360`              | Height of the 3D view in pixels (200 to 900).                                                  |
 | `ambience` | `auto`             | `day` (sun and shadows), `evening` (only the lights), or `auto`: day in a light theme.         |
+| `markers`  | `true`             | A ring on the view where each item takes a tap.                                                |
 
 Every option is in the visual editor.
 
@@ -91,13 +92,27 @@ Assistant's backups.
 > fetches nothing the model names outside the zip, and only switches lights,
 > switches, `input_boolean` and fans.
 
-## What a tap does
+## What a tap and a hold do
 
-| Item                                         | Tap                          |
-| -------------------------------------------- | ---------------------------- |
-| A light, a switch, an `input_boolean`, a fan | Switches it.                 |
-| A door, a window (a sensor), anything else   | Opens its details.           |
-| An entity that is missing or unavailable     | Nothing; it is shown dimmed. |
+| Item                                         | Tap                          | Hold                                                    |
+| -------------------------------------------- | ---------------------------- | ------------------------------------------------------- |
+| A light, a switch, an `input_boolean`, a fan | Switches it.                 | Opens its details: colour, brightness, effect and more. |
+| A door, a window (a sensor), anything else   | Opens its details.           | Nothing more.                                           |
+| An entity that is missing or unavailable     | Nothing; it is shown dimmed. | Nothing.                                                |
+
+A **hold** is a long press with a finger or the mouse, or the secondary button
+of the mouse, on the item in the view or on its button in the list. With the
+keyboard, the list has a **Details** button beside each item a tap switches.
+The details are Home Assistant's own window: what you set there shows in the
+view at once, a light glows in the colour and at the brightness of its entity
+(a white light in the tint of its temperature).
+
+A small ring marks each item on the view, filled with the colour of a light
+that is on, so you see where a tap does something; pressing near a ring is
+enough. An item hidden behind a wall or a piece of furniture has no ring and
+takes no press, until you turn the view. The item under the pointer, or the one
+the keyboard is on in the list, has its ring and its button highlighted. Set
+`markers: false` to hide the rings.
 
 Every item is also a button in the list under the view, with its state: the
 card works with the keyboard and a screen reader, and stays usable on a browser

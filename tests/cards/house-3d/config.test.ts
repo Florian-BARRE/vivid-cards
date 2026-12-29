@@ -24,6 +24,7 @@ describe('resolveHouse3dCard', () => {
       name: undefined,
       height: DEFAULT_HEIGHT,
       ambience: 'auto',
+      markers: true,
     });
   });
 
@@ -34,6 +35,7 @@ describe('resolveHouse3dCard', () => {
       name: ' Home ',
       height: 5000,
       ambience: 'day',
+      markers: false,
     });
     expect(resolved).toEqual({
       package: '/local/homes/flat.zip?v=2',
@@ -41,6 +43,7 @@ describe('resolveHouse3dCard', () => {
       name: 'Home',
       height: MAX_HEIGHT,
       ambience: 'day',
+      markers: false,
     });
     expect(resolveHouse3dCard({ type: TYPE, package: '/local/a.zip', height: 1 }).height).toBe(
       MIN_HEIGHT,
@@ -66,6 +69,14 @@ describe('resolveHouse3dCard', () => {
   ])('refuses %s: the session of the user only goes to a house package', (address) => {
     expect(packageAddress(address)).toBeUndefined();
     expect(() => resolveHouse3dCard({ type: TYPE, package: address })).toThrow(/package/);
+  });
+
+  it('shows the markers unless they are turned off', () => {
+    const resolve = (markers: unknown) =>
+      resolveHouse3dCard({ type: TYPE, package: '/local/a.zip', markers }).markers;
+    expect(resolve(false)).toBe(false);
+    expect(resolve(true)).toBe(true);
+    expect(resolve('no')).toBe(true);
   });
 
   it('falls back on the default for an unknown ambience or a height that is no number', () => {

@@ -99,31 +99,102 @@ export const house3dStyles: CSSResultGroup = [
       color: var(--primary-text-color);
       pointer-events: none;
     }
+    .markers {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      /* Only a picture: the view under it takes every press. */
+      pointer-events: none;
+    }
+    .marker {
+      position: absolute;
+      left: -8px;
+      top: -8px;
+      width: 16px;
+      height: 16px;
+      box-sizing: border-box;
+      border-radius: 50%;
+      /* A light ring with a dark edge: readable on a bright wall and on a dark floor. */
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.18);
+      opacity: 0.8;
+    }
+    .marker::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--item-colour, transparent);
+    }
+    .marker.rest {
+      opacity: 0.35;
+    }
+    .marker.hover {
+      opacity: 1;
+      border-color: #fff;
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.45),
+        0 0 0 4px var(--vivid-focus),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+    }
+    .marker[hidden] {
+      display: none;
+    }
     .items {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
-    .item {
+    .chip {
       display: flex;
-      align-items: center;
-      gap: 8px;
       min-width: 0;
       max-width: 100%;
-      min-height: var(--vivid-chip-height);
-      box-sizing: border-box;
-      padding: 4px 14px 4px 10px;
       border-radius: 999px;
       background: var(--vivid-layer-1);
       color: var(--primary-text-color);
       font-size: 13px;
       --mdc-icon-size: 18px;
     }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      min-height: var(--vivid-chip-height);
+      box-sizing: border-box;
+      padding: 4px 14px 4px 10px;
+      border-radius: 999px;
+      color: inherit;
+      font-size: inherit;
+      /* A hold is ours: the phone neither selects the text nor opens its menu. */
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    .chip.split .item {
+      padding-right: 8px;
+      border-radius: 999px 0 0 999px;
+    }
+    .details {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: var(--vivid-chip-height);
+      min-height: var(--vivid-chip-height);
+      border-radius: 0 999px 999px 0;
+      border-left: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
+      color: var(--vivid-muted);
+    }
+    .details:hover {
+      color: var(--primary-text-color);
+    }
     .item ha-icon {
       flex: none;
       color: var(--vivid-muted);
     }
-    .item.on ha-icon {
+    .chip.on .item ha-icon {
       /* The colour of the light, pulled towards the text so a pale one stays readable. */
       color: color-mix(
         in srgb,
@@ -131,7 +202,7 @@ export const house3dStyles: CSSResultGroup = [
         var(--primary-text-color, currentColor)
       );
     }
-    .item.hover {
+    .chip.hover {
       outline: 2px solid var(--vivid-focus);
       outline-offset: 1px;
     }
@@ -150,8 +221,13 @@ export const house3dStyles: CSSResultGroup = [
       color: var(--vivid-muted);
     }
     @media (prefers-reduced-motion: no-preference) {
-      .item {
+      .chip {
         transition: background 0.2s ease;
+      }
+      .marker {
+        transition:
+          opacity 0.15s ease,
+          box-shadow 0.15s ease;
       }
     }
   `,

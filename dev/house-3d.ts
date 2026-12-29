@@ -55,6 +55,11 @@ panel.className = 'editor';
 panel.append(editor);
 section('Editor', panel);
 
+// What a hold opens in Home Assistant: here, a line in the console.
+window.addEventListener('hass-more-info', (event) => {
+  console.info('more-info', (event as CustomEvent).detail);
+});
+
 mock.subscribe((hass) => {
   card.hass = hass;
   editor.hass = hass;

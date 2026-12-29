@@ -52,6 +52,7 @@ export const EDITOR_FIELDS: readonly EditorField[] = [
     options: AMBIENCES.map((value) => ({ value, label: `ambience_${value}` as const })),
     default: 'auto',
   },
+  { name: 'markers', label: 'option_markers', selector: { boolean: {} }, default: true },
 ];
 
 /** What the form shows: the config, with the default of each option left out. */

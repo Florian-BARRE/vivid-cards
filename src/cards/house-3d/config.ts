@@ -2,7 +2,8 @@
  * Options of the 3D house card, checked in one place: the address of the
  * house package (a file Home Assistant serves itself, never another site:
  * public under `/local/`, or behind the sign-in when Vivid Pilot serves it),
- * the height of the view, its ambience and an optional title.
+ * the height of the view, its ambience, the markers of the items and an
+ * optional title.
  */
 
 import type { LovelaceCardConfig } from '../../core/hass-types';
@@ -35,6 +36,8 @@ export interface House3dCardConfig extends LovelaceCardConfig {
   height?: number;
   /** `auto` follows the theme: day in a light theme, evening in a dark one. */
   ambience?: Ambience;
+  /** A marker over the view where each item takes a tap; shown unless `false`. */
+  markers?: boolean;
 }
 
 export interface ResolvedHouse3dCard {
@@ -44,6 +47,7 @@ export interface ResolvedHouse3dCard {
   name?: string;
   height: number;
   ambience: Ambience;
+  markers: boolean;
 }
 
 /**
@@ -82,5 +86,6 @@ export function resolveHouse3dCard(raw: unknown): ResolvedHouse3dCard {
     ambience: AMBIENCES.includes(config.ambience as Ambience)
       ? (config.ambience as Ambience)
       : 'auto',
+    markers: config.markers !== false,
   };
 }

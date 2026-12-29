@@ -2,9 +2,10 @@
  * The pure model of the 3D house card: what each light and opening of the
  * package shows, from the states of Home Assistant (on or open, brightness,
  * colour, missing or unavailable), the entities to watch, and what a tap on
- * an item does. No DOM and no 3D here: the scene only draws these states.
+ * an item does, and what holding it does. No DOM and no 3D here: the scene only draws these states.
  */
 
+import { lightColor, rgbHex } from '../../core/color';
 import { domainOf } from '../../core/entities';
 import type { HomeAssistant, LightAttributes } from '../../core/hass-types';
 import type { HouseManifest } from './package/house-manifest';
@@ -24,7 +25,10 @@ export interface ItemState {
   available: boolean;
   /** Lights: brightness from 0 to 1 (1 when the entity gives none). */
   level: number;
-  /** Lights: `#rrggbb`, the entity's colour or the one of the package. */
+  /**
+   * Lights: `#rrggbb`, the colour the entity gives (its colour, or the one of
+   * its white temperature), else the one of the package.
+   */
   colour: string;
 }
 
@@ -42,16 +46,13 @@ const RESTING_STATES = new Set(['unavailable', 'unknown']);
 /** Domains a tap may switch; anything else opens its details. */
 const SWITCHABLE = new Set(['light', 'switch', 'input_boolean', 'fan']);
 
-function hex(rgb: readonly number[]): string {
-  return `#${rgb.map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`;
-}
-
-function validRgb(value: unknown): value is [number, number, number] {
-  return (
-    Array.isArray(value) &&
-    value.length === 3 &&
-    value.every((part) => Number.isFinite(part) && part >= 0 && part <= 255)
-  );
+/** The colour a light gives, when every part of it is a number a screen can show. */
+function entityColour(state: HomeAssistant['states'][string] | undefined): string | undefined {
+  const rgb = lightColor(state);
+  const valid = rgb?.every((part) => Number.isFinite(part) && part >= 0 && part <= 255);
+  return rgb && valid
+    ? rgbHex([Math.round(rgb[0]), Math.round(rgb[1]), Math.round(rgb[2])])
+    : undefined;
 }
 
 function itemState(
@@ -75,7 +76,7 @@ function itemState(
       Number.isFinite(brightness) && brightness > 0
         ? Math.min(1, Math.max(0, brightness / 255))
         : 1,
-    colour: validRgb(attributes.rgb_color) ? hex(attributes.rgb_color) : fallbackColour,
+    colour: entityColour(state) ?? fallbackColour,
   };
 }
 
@@ -97,4 +98,16 @@ export function itemAction(item: ItemState): ItemAction | undefined {
   return item.family === 'light' && SWITCHABLE.has(domainOf(item.entity))
     ? { kind: 'toggle', entity: item.entity }
     : { kind: 'more-info', entity: item.entity };
+}
+
+/**
+ * Holding an item (a long press, the secondary button of a mouse, or its
+ * "details" button) opens the details of its entity, where Home Assistant
+ * gives every setting: colour, brightness, effect. A tap that already opens
+ * them needs no second way.
+ */
+export function itemHoldAction(item: ItemState): ItemAction | undefined {
+  return itemAction(item)?.kind === 'toggle'
+    ? { kind: 'more-info', entity: item.entity }
+    : undefined;
 }

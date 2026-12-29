@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **3D house card, every setting of a light**: holding a light (a long press,
+  or the secondary button of a mouse) on the view or on its button opens Home
+  Assistant's details of the entity, where its colour, brightness and effects
+  are set; the list has a **Details** button for the keyboard. A white light
+  now shows in the tint of its temperature, and a colour given as a hue is
+  read too.
+- **3D house card, markers**: a small ring shows where each item of the view
+  takes a tap, in the colour of a light that is on; a press near a ring reaches
+  the item, and the item under the pointer or the keyboard is highlighted.
+  `markers: false` hides them.
+
 ## [1.6.0-beta.1] - 2026-12-29
 
 ### Added

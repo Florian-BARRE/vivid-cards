@@ -31,6 +31,8 @@ const en = {
   option_package: 'Address of the house package',
   option_package_helper:
     'With Vivid Pilot, readable by signed-in users only: put the zip in vivid_pilot/houses in your configuration folder, then write /api/vivid_pilot/house/its-name.zip. Without it: the www folder and /local/its-name.zip, readable by anyone who knows the address.',
+  details: 'Details',
+  option_markers: 'Markers on the items of the view',
   option_name: 'Name',
   option_height: 'Height of the view',
   option_ambience: 'Ambience',
@@ -68,6 +70,8 @@ const fr: HouseStrings = {
   option_package: 'Adresse du paquet maison',
   option_package_helper:
     'Avec Vivid Pilot, lisible par les seuls utilisateurs connectés : déposez le zip dans vivid_pilot/houses de votre dossier de configuration, puis écrivez /api/vivid_pilot/house/son-nom.zip. Sans lui : le dossier www et /local/son-nom.zip, lisible par quiconque connaît l’adresse.',
+  details: 'Détails',
+  option_markers: 'Repères sur les éléments de la vue',
   option_name: 'Nom',
   option_height: 'Hauteur de la vue',
   option_ambience: 'Ambiance',

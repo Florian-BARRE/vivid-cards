@@ -1,18 +1,21 @@
 /* ====== Code Summary ======
  * VividHouse3dCard: a 3D view of a home, read from a "house package" (a zip
  * with a 3D model and a manifest) that Home Assistant serves from its own
- * `/local/` folder. Lights glow and switch on a tap, doors and windows swing
- * with their sensors. The card holds no home of its own: everything shown
+ * `/local/` folder or behind its sign-in. Lights glow in the colour of their
+ * entity and switch on a tap, a hold opens their details, doors and windows
+ * swing with their sensors, and a marker shows where each item is. The card holds no home of its own: everything shown
  * comes from the package the user points it at.
  *
  * The 3D part (three.js) is loaded on demand, from a file of its own, the
  * first time a card is on screen; this file only holds the light shell: the
- * loading, the messages and the list of items under the view.
+ * loading and the messages; the markers and the list of items are drawn by
+ * `item-views.ts`.
  */
 
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
-import { openMoreInfo, toggleEntity } from '../../core/actions';
+import { haptic, openMoreInfo, toggleEntity } from '../../core/actions';
+import { HOLD_MS } from '../../core/gestures';
 import type { HomeAssistant, LovelaceGridOptions } from '../../core/hass-types';
 import { logFailure } from '../../core/log';
 import { REPOSITORY_URL, defineElement, registerCard } from '../../core/register';
@@ -23,7 +26,6 @@ import {
   type LocalFileFailure,
 } from '../../core/request';
 import { watchedChanged } from '../../core/watched';
-import { localize } from '../../i18n';
 import { houseText, type HouseStringKey } from '../../i18n/house';
 import {
   DEFAULT_HEIGHT,
@@ -32,7 +34,9 @@ import {
   resolveHouse3dCard,
   type ResolvedHouse3dCard,
 } from './config';
-import { houseModel, itemAction, type HouseModel, type ItemState } from './model';
+import { HoldPress } from './hold-press';
+import { itemChip, markerLayer, placeMarkers, stateText, type ItemHandlers } from './item-views';
+import { houseModel, itemAction, itemHoldAction, type HouseModel } from './model';
 import type { HouseManifest } from './package/house-manifest';
 import type { HouseViewer, ViewerFailureCategory } from './scene/house-viewer';
 import { house3dStyles } from './styles';
@@ -83,6 +87,12 @@ export class VividHouse3dCard extends LitElement {
   private watched: string[] = [];
   /** What the viewer last drew, so a render that changes nothing 3D draws nothing. */
   private drawn = '';
+  private readonly items: ItemHandlers = {
+    tap: (id) => this.tap(id),
+    details: (id) => this.details(id),
+    point: (id) => (this._hover = id),
+    hold: new HoldPress((id) => this.details(id)),
+  };
 
   static override styles = house3dStyles;
 
@@ -157,6 +167,9 @@ export class VividHouse3dCard extends LitElement {
       const result = await HouseViewer.open(stage, bytes, {
         onPick: (id) => this.tap(id),
         onHover: (id) => (this._hover = id ?? undefined),
+        onHold: (id) => this.details(id),
+        holdMs: HOLD_MS,
+        onMarkers: (markers) => placeMarkers(this.renderRoot, markers),
         onContextLost: () => this.contextLost(),
       });
       if (stale()) {
@@ -213,6 +226,15 @@ export class VividHouse3dCard extends LitElement {
     );
   }
 
+  /** A hold on an item a tap switches: the details of its entity, with every setting. */
+  private details(id: string): void {
+    const item = this.model()?.items.find((candidate) => candidate.id === id);
+    const action = item && itemHoldAction(item);
+    if (!action) return;
+    haptic(this, 'heavy');
+    openMoreInfo(this, action.entity);
+  }
+
   protected override shouldUpdate(changed: PropertyValues<this>): boolean {
     if (!this._config) return false;
     if (this.waitingForHass && this.hass) void this.load();
@@ -240,33 +262,6 @@ export class VividHouse3dCard extends LitElement {
     this.drawn = drawn;
     this.viewer.setAmbience(ambience);
     this.viewer.apply(model.items);
-  }
-
-  private stateText(item: ItemState): string {
-    if (!item.available) return localize(this.hass, 'unavailable');
-    if (item.family === 'light') return localize(this.hass, item.on ? 'on' : 'off');
-    return houseText(this.hass, item.on ? 'open' : 'closed');
-  }
-
-  private icon(item: ItemState): string {
-    if (item.family === 'light') return item.on ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline';
-    return item.on ? 'mdi:door-open' : 'mdi:door-closed';
-  }
-
-  private renderItem(item: ItemState) {
-    const pressed = item.family === 'light' ? String(item.on) : nothing;
-    return html`<button
-      class=${classMap({ reset: true, item: true, on: item.on, hover: item.id === this._hover })}
-      type="button"
-      ?disabled=${!item.available}
-      aria-pressed=${pressed}
-      style=${item.family === 'light' && item.on ? `--item-colour: ${item.colour}` : ''}
-      @click=${() => this.tap(item.id)}
-    >
-      <ha-icon .icon=${this.icon(item)}></ha-icon>
-      <span class="name">${item.name}</span>
-      <span class="state">${this.stateText(item)}</span>
-    </button>`;
   }
 
   protected override render() {
@@ -303,6 +298,7 @@ export class VividHouse3dCard extends LitElement {
           role="img"
           aria-label=${houseText(hass, 'view_label')}
         ></div>
+        ${this.viewer && model && config.markers ? markerLayer(model.items, this._hover) : nothing}
         ${
           message
             ? html`<div class="message" role=${this._failure ? 'alert' : 'status'}>${message}</div>`
@@ -311,14 +307,16 @@ export class VividHouse3dCard extends LitElement {
         ${
           hovered
             ? html`<div class="tip" aria-hidden="true">
-                ${hovered.name} · ${this.stateText(hovered)}
+                ${hovered.name} · ${stateText(hass, hovered)}
               </div>`
             : nothing
         }
       </div>
       ${
         model && model.items.length > 0
-          ? html`<div class="items">${model.items.map((item) => this.renderItem(item))}</div>`
+          ? html`<div class="items">
+              ${model.items.map((item) => itemChip(hass, item, item.id === this._hover, this.items))}
+            </div>`
           : nothing
       }
     </ha-card>`;

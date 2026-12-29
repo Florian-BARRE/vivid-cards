@@ -16,6 +16,7 @@ describe('formData', () => {
       package: '/local/a.zip',
       ambience: 'day',
       height: DEFAULT_HEIGHT,
+      markers: true,
     });
   });
 });

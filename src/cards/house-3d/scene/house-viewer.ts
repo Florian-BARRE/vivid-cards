@@ -1,7 +1,7 @@
 /* ====== Code Summary ======
  * The facade of the 3D part of the house card, and the only module the card
- * loads on demand: it opens a house package, shows it in an element and
- * draws the states it is given. Everything heavy (three.js, the zip reader)
+ * loads on demand: it opens a house package, shows it in an element, draws
+ * the states it is given and says where the marker of each item goes. Everything heavy (three.js, the zip reader)
  * is behind it, in a file of its own that the other cards never load.
  *
  * It imports nothing the main bundle also holds: a shared module would make
@@ -13,6 +13,7 @@ import type { HouseManifest } from '../package/house-manifest';
 import { openHousePackage } from '../package/house-package';
 import { PackageError, type PackageErrorCategory } from '../package/package-error';
 import { HouseScene, type SceneItemState } from './house-scene';
+import { ItemAnchors, type Marker } from './item-anchors';
 import { Picker, type PickerHandlers } from './picker';
 import { SceneView, type SceneAmbience } from './scene-view';
 
@@ -33,10 +34,16 @@ export type OpenResult =
 export interface ViewerHandlers extends PickerHandlers {
   /** The browser took the 3D view back: the viewer draws nothing any more. */
   onContextLost(): void;
+  /** Where the marker of each item goes, after each picture drawn. */
+  onMarkers(markers: readonly Marker[]): void;
 }
 
 /** The longest step of a fade, so a tab that slept does not jump. */
 const MAX_STEP_SECONDS = 0.1;
+/** The picture rests this long before the markers hidden behind something are looked for. */
+const REST_MS = 150;
+
+export type { Marker };
 
 export class HouseViewer {
   private readonly picker: Picker;
@@ -44,13 +51,15 @@ export class HouseViewer {
   private lastFrameAt: number | undefined;
   private applied = false;
   private disposed = false;
+  private restTimer: ReturnType<typeof setTimeout> | undefined;
 
   private constructor(
     private readonly view: SceneView,
     private readonly scene: HouseScene,
-    handlers: ViewerHandlers,
+    private readonly anchors: ItemAnchors,
+    private readonly handlers: ViewerHandlers,
   ) {
-    this.picker = new Picker(view.canvas, view.camera, scene, handlers);
+    this.picker = new Picker(view.canvas, view.camera, scene, anchors, handlers);
   }
 
   /**
@@ -75,9 +84,11 @@ export class HouseViewer {
       } catch (cause) {
         return { ok: false, category: 'no-webgl', cause, manifest };
       }
-      const viewer = new HouseViewer(view, scene, handlers);
-      frames.request = () => viewer.requestFrame();
       view.showModel(scene.model, housePackage.manifest);
+      const anchors = new ItemAnchors(housePackage.manifest, scene.model);
+      const viewer = new HouseViewer(view, scene, anchors, handlers);
+      frames.request = () => viewer.requestFrame();
+      viewer.requestFrame();
       return { ok: true, viewer, manifest };
     } catch (cause) {
       view?.dispose();
@@ -107,6 +118,7 @@ export class HouseViewer {
   dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.frame);
+    clearTimeout(this.restTimer);
     this.picker.dispose();
     this.view.dispose();
   }
@@ -122,8 +134,24 @@ export class HouseViewer {
       // Shadows are drawn again only when a light or a door moved.
       if (moving || cut) this.view.invalidateShadows();
       this.view.render();
+      this.placeMarkers(false);
       this.lastFrameAt = moving ? now : undefined;
       if (moving) this.requestFrame();
     });
+  }
+
+  /**
+   * Tells the card where the markers go. What hides an item is looked for
+   * once the picture rests: while it turns, the last answer is kept.
+   */
+  private placeMarkers(checkHidden: boolean): void {
+    const { clientWidth, clientHeight } = this.view.canvas;
+    this.handlers.onMarkers(
+      this.anchors.place(this.view.camera, clientWidth, clientHeight, checkHidden),
+    );
+    clearTimeout(this.restTimer);
+    if (!checkHidden && !this.disposed) {
+      this.restTimer = setTimeout(() => this.placeMarkers(true), REST_MS);
+    }
   }
 }

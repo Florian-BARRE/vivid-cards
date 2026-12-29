@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { HassEntity, HomeAssistant } from '../../../src/core/hass-types';
-import { houseModel, itemAction } from '../../../src/cards/house-3d/model';
+import { houseModel, itemAction, itemHoldAction } from '../../../src/cards/house-3d/model';
 import { readManifest } from '../../../src/cards/house-3d/package/house-manifest';
 import { rawHouseManifest } from '../../support/fixtures/house-manifest';
 
@@ -63,6 +63,29 @@ describe('houseModel', () => {
       'light.test_strip': ['on', { rgb_color: [300, 'x', 0], brightness: 'bright' }],
     });
     expect(itemOf(hass, 'strip')).toMatchObject({ level: 1, colour: '#ffb060' });
+  });
+
+  it('shows the colour of a light that gives a hue or a white temperature', () => {
+    const hue = hassWith({ 'light.test_strip': ['on', { hs_color: [240, 100] }] });
+    expect(itemOf(hue, 'strip').colour).toBe('#0000ff');
+    const warm = itemOf(
+      hassWith({ 'light.test_strip': ['on', { color_temp_kelvin: 2200 }] }),
+      'strip',
+    ).colour;
+    const cold = itemOf(
+      hassWith({ 'light.test_strip': ['on', { color_temp_kelvin: 6500 }] }),
+      'strip',
+    ).colour;
+    expect(warm).toMatch(/^#[0-9a-f]{6}$/);
+    expect(cold).toMatch(/^#[0-9a-f]{6}$/);
+    // A warm white is redder than blue; a cold one is not.
+    const blue = (colour: string) => Number.parseInt(colour.slice(5), 16);
+    expect(blue(warm)).toBeLessThan(blue(cold));
+  });
+
+  it('rounds a colour Home Assistant gives with decimals', () => {
+    const hass = hassWith({ 'light.test_strip': ['on', { rgb_color: [254.6, 0.4, 16] }] });
+    expect(itemOf(hass, 'strip').colour).toBe('#ff0010');
   });
 
   it('reads a cover that is open as an open opening', () => {
@@ -123,5 +146,32 @@ describe('itemAction', () => {
 
   it('does nothing for an item at rest', () => {
     expect(itemAction(itemOf(hassWith({}), 'strip'))).toBeUndefined();
+  });
+});
+
+describe('itemHoldAction', () => {
+  const hass = hassWith({
+    'light.test_strip': ['on'],
+    'switch.test_plug': ['off'],
+    'binary_sensor.test_door': ['off'],
+  });
+
+  it('opens the details of an item a tap switches, where its colour is set', () => {
+    expect(itemHoldAction(itemOf(hass, 'strip'))).toEqual({
+      kind: 'more-info',
+      entity: 'light.test_strip',
+    });
+    expect(itemHoldAction(itemOf(hass, 'plug'))).toEqual({
+      kind: 'more-info',
+      entity: 'switch.test_plug',
+    });
+  });
+
+  it('adds nothing to an item whose tap already opens its details', () => {
+    expect(itemHoldAction(itemOf(hass, 'door'))).toBeUndefined();
+  });
+
+  it('does nothing for an item at rest', () => {
+    expect(itemHoldAction(itemOf(hassWith({}), 'strip'))).toBeUndefined();
   });
 });
