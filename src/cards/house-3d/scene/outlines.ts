@@ -126,7 +126,12 @@ export class Outlines {
     });
   }
 
-  private putBack(): void {
+  /**
+   * Shows again what was set aside. The last step of the lines does it; the
+   * view calls it too after each picture, so that a pass that fails leaves
+   * nothing of the model hidden.
+   */
+  putBack(): void {
     for (const object of this.aside) object.visible = true;
     this.aside = [];
   }

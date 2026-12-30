@@ -241,6 +241,8 @@ export class VividHouse3dCard extends LitElement {
   }
 
   protected override shouldUpdate(changed: PropertyValues<this>): boolean {
+    // Before any filter: an open details window reads entities this card does not watch.
+    if (changed.has('hass')) this.itemDetails.setHass(this.hass);
     if (!this._config) return false;
     if (this.waitingForHass && this.hass) void this.load();
     // Without `hass` yet, the stage is still drawn: the view loads into it.
@@ -256,7 +258,6 @@ export class VividHouse3dCard extends LitElement {
   }
 
   protected override updated(): void {
-    this.itemDetails.setHass(this.hass);
     const model = this.model();
     this.watched = model?.watched ?? [];
     if (!this.viewer || !this._config || !model) return;

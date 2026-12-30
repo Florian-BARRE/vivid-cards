@@ -20,7 +20,7 @@
   "src/cards/led-group/config.ts": 602,
   "src/cards/led-group/vivid-led-group-details.ts": 518,
   "src/cards/led-group/vivid-led-group-editor.ts": 1802,
-  "src/cards/led-group/vivid-led-group.ts": 610,
+  "src/cards/led-group/vivid-led-group.ts": 607,
   "src/cards/room-header/vivid-room-badges-editor.ts": 421,
   "src/cards/room-header/vivid-room-header-editor.ts": 409,
   "src/cards/room-header/vivid-room-header.ts": 464,

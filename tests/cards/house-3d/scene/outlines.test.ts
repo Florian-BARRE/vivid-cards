@@ -65,7 +65,7 @@ describe('Outlines', () => {
   });
 
   it('takes what the picture does not draw out of the way, then puts it back', () => {
-    const { scene, before, after } = build();
+    const { scene, outlines, before, after } = build();
     const drawn = new Mesh(new BoxGeometry());
     const shadowOnly = new Mesh(new BoxGeometry(), new MeshBasicMaterial({ colorWrite: false }));
     const hidden = new Mesh(new BoxGeometry());
@@ -75,6 +75,11 @@ describe('Outlines', () => {
     render(before);
     expect([drawn.visible, shadowOnly.visible, hidden.visible]).toEqual([true, false, false]);
     render(after);
+    expect([drawn.visible, shadowOnly.visible, hidden.visible]).toEqual([true, true, false]);
+
+    // A pass that fails never reaches the last step: the view puts them back.
+    render(before);
+    outlines.putBack();
     expect([drawn.visible, shadowOnly.visible, hidden.visible]).toEqual([true, true, false]);
   });
 });

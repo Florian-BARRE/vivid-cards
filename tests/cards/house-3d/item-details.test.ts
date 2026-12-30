@@ -25,7 +25,7 @@ function fakeCard() {
     hass: undefined as HomeAssistant | undefined,
     isConnected: false,
     setConfig: vi.fn(),
-    openDetails: vi.fn(),
+    openDetails: vi.fn((): boolean | void => undefined),
     remove: vi.fn(),
     updateComplete: Promise.resolve(true),
   };
@@ -104,6 +104,26 @@ describe('ItemDetails', () => {
     await details.open(HASS, 'light.test_strip', CARD);
     expect(made).toEqual([]);
     expect(moreInfo).toEqual([{ entityId: 'light.test_strip' }]);
+  });
+
+  it("opens Home Assistant's details when the other card has nothing to open, and tries it again", async () => {
+    vi.stubGlobal('document', {
+      createElement: () => {
+        const card = fakeCard();
+        card.openDetails.mockReturnValue(made.length === 0 ? false : true);
+        made.push(card);
+        return card;
+      },
+    });
+    await details.open(HASS, 'light.test_strip', CARD);
+    expect(moreInfo).toEqual([{ entityId: 'light.test_strip' }]);
+    expect(made).toHaveLength(1);
+    expect(made[0]?.remove).toHaveBeenCalledTimes(1);
+
+    await details.open(HASS, 'light.test_strip', CARD);
+    expect(made).toHaveLength(2);
+    expect(made[1]?.openDetails).toHaveBeenCalledTimes(1);
+    expect(moreInfo).toHaveLength(1);
   });
 
   it("opens Home Assistant's details when the other card fails", async () => {

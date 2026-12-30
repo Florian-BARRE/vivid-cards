@@ -18,7 +18,8 @@ import type { DetailsCard } from './model';
 type DetailsElement = HTMLElement & {
   hass?: HomeAssistant;
   setConfig(config: Record<string, unknown>): void;
-  openDetails(): void;
+  /** False when the card had nothing to open. */
+  openDetails(): boolean | void;
   updateComplete?: Promise<unknown>;
 };
 
@@ -52,8 +53,9 @@ export class ItemDetails {
         const element = this.cardFor(hass, entity, card);
         if (element) {
           await element.updateComplete;
-          element.openDetails();
-          return;
+          if (element.openDetails() !== false) return;
+          // A card that opened nothing is not kept: the next hold tries again.
+          this.forget(entity);
         }
       } catch (error) {
         logFailure(`details of "${entity}" not opened by ${card.tag}`, error);
@@ -64,8 +66,12 @@ export class ItemDetails {
 
   /** Forgets the hidden cards (the house card leaves the page). */
   clear(): void {
-    for (const card of this.cards.values()) card.remove();
-    this.cards.clear();
+    for (const entity of [...this.cards.keys()]) this.forget(entity);
+  }
+
+  private forget(entity: string): void {
+    this.cards.get(entity)?.remove();
+    this.cards.delete(entity);
   }
 
   private cardFor(

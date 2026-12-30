@@ -245,7 +245,11 @@ export class SceneView {
   }
 
   render(): void {
-    this.composer.render();
+    try {
+      this.composer.render();
+    } finally {
+      this.outlines.putBack();
+    }
   }
 
   /** Outlines `every` object thinly and the `pointed` ones strongly, from the next picture on. */
