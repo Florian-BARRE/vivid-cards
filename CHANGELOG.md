@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0-beta.3] - 2026-12-30
+
 ### Added
 
 - **3D house card, the Vivid details of a light**: holding a light Vivid Pilot
