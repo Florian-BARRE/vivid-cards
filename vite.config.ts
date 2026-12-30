@@ -40,7 +40,14 @@ export default defineConfig({
     // Library mode keeps whitespace in ES output for downstream tree-shaking.
     // This bundle is loaded as-is by Home Assistant, so minify it fully.
     rolldownOptions: {
-      output: { minify: true },
+      output: {
+        minify: true,
+        // The 3D part of the house card (three.js) is loaded on demand, from a
+        // file beside the bundle. Its name carries a hash of its content, so a
+        // browser never keeps an old one, and starts like the bundle so the
+        // release and HACS take both.
+        chunkFileNames: 'vivid-cards-[name]-[hash].js',
+      },
     },
   },
 });

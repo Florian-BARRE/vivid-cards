@@ -97,6 +97,11 @@ const fr: Record<string, PickerText> = {
     description:
       'La consommation de lumières ou d’appareils sur 6 h, 24 h ou 7 jours, avec son coût.',
   },
+  'Vivid 3D house': {
+    name: 'Vivid maison 3D',
+    description:
+      'Une vue 3D de votre logement à partir d’un paquet maison : touchez les lampes, suivez portes et fenêtres.',
+  },
   'Vivid TV screen': {
     name: 'Vivid écran TV',
     description: "L'image que HyperHDR capture de la TV, en direct, avec le halo de ses bords.",

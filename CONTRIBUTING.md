@@ -32,6 +32,8 @@ src/
   energy/               Shared by the electricity cards and badges: tariff, cycles,
                         data loading, views, the base card and its editor.
   cards/<card>/         One folder per card: config, model, editor, elements.
+  cards/house-3d/       Its `scene/` and `package/` (three.js) are loaded on demand,
+                        from a second file: they share only types with the rest.
   badges/<badge>/       One folder per badge, same structure as a card.
   i18n/                 Interface strings (en, fr).
 dev/                    Preview pages (cards, editors, badges, lamps) and the simulated

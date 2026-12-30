@@ -4,6 +4,65 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.6.0-beta.3] - 2026-12-30
+
+### Added
+
+- **3D house card, the Vivid details of a light**: holding a light Vivid Pilot
+  sorted as a LED strip or as a lamp opens the details window of the LED group
+  or the lamp group card (colour, saturation, brightness, effects) instead of
+  Home Assistant's; any other entity keeps Home Assistant's details.
+- **3D house card, outlines**: each item that takes a press is outlined on the
+  view, and the one under the pointer or the keyboard gets a thicker outline
+  in the theme's main colour. `markers: false` hides the outlines with the
+  rings.
+- **3D house card, version**: the visual editor shows the version of Vivid
+  Cards in use.
+
+### Fixed
+
+- **3D house card on iOS**: a long press on the view no longer selects it nor
+  opens the system's menu.
+
+## [1.6.0-beta.2] - 2026-12-29
+
+### Added
+
+- **3D house card, every setting of a light**: holding a light (a long press,
+  or the secondary button of a mouse) on the view or on its button opens Home
+  Assistant's details of the entity, where its colour, brightness and effects
+  are set; the list has a **Details** button for the keyboard. A white light
+  now shows in the tint of its temperature, and a colour given as a hue is
+  read too.
+- **3D house card, markers**: a small ring shows where each item of the view
+  takes a tap, in the colour of a light that is on; a press near a ring reaches
+  the item, and the item under the pointer or the keyboard is highlighted.
+  `markers: false` hides them.
+
+## [1.6.0-beta.1] - 2026-12-29
+
+### Added
+
+- **3D house card** (`vivid-house-3d-card`): a 3D view of a home read from a
+  house package (a zip with a glTF model and a manifest) kept on Home
+  Assistant (`/local/...`). Lights glow in their colour and switch on a tap,
+  doors and windows swing with their sensors, near walls step out of the
+  picture; every item is also in a list under the view. The card ships no
+  home: a made-up demonstration package is in `dev/assets/demo-house.zip`.
+  A package is read within bounds (sizes, one manifest and one model, the
+  number of lights and of lamps lit at once), listed on the card's page.
+- **A house package behind the sign-in**: with Vivid Pilot, the 3D house card
+  reads `/api/vivid_pilot/house/<name>.zip` with the account signed in on the
+  dashboard, with no token typed or stored; the file sits in
+  `vivid_pilot/houses/` and only signed-in users can read it. `/local/` still
+  works, and stays readable by anyone who knows the address.
+- The 3D part (three.js) is a second file, loaded on demand: the bundle the
+  other cards load grows by the card's shell only. A release now attaches
+  every `.js` file of the build; `npm run deploy` copies them all and removes
+  the file loaded on demand of an earlier build.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

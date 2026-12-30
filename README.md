@@ -130,6 +130,14 @@ shared by every card.
   </tr>
 </table>
 
+### Home
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><a href="https://github.com/Florian-BARRE/vivid-cards/blob/main/docs/cards/house-3d.md"><img src="https://raw.githubusercontent.com/Florian-BARRE/vivid-cards/main/docs/assets/cards/house-3d.png" alt="vivid-house-3d-card" width="260" /></a><br /><a href="https://github.com/Florian-BARRE/vivid-cards/blob/main/docs/cards/house-3d.md"><code>vivid-house-3d-card</code></a><br /><sub>Your home in 3D, from a house package you keep: tap the lights, watch doors and windows</sub></td>
+  </tr>
+</table>
+
 ### Badges
 
 <table>
@@ -160,9 +168,10 @@ Every badge is listed in [light badges](https://github.com/Florian-BARRE/vivid-c
 _Custom repositories_ → `https://github.com/Florian-BARRE/vivid-cards`, type
 _Dashboard_. Then steps 2 and 3.
 
-**Manual.** Download `vivid-cards.js` from the
-[latest release](https://github.com/Florian-BARRE/vivid-cards/releases/latest),
-copy it to `config/www/vivid-cards/vivid-cards.js`, add the resource
+**Manual.** Download every `.js` file of the
+[latest release](https://github.com/Florian-BARRE/vivid-cards/releases/latest)
+(`vivid-cards.js`, and the file it loads on demand for the 3D house card),
+copy them together to `config/www/vivid-cards/`, add the resource
 (_Settings → Dashboards → ⋮ → Resources_, URL
 `/local/vivid-cards/vivid-cards.js`, type **JavaScript module**), reload.
 

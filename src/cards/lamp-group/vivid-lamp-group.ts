@@ -668,14 +668,13 @@ export class VividLampGroup extends LitElement {
 
   /* --------------------------------- details -------------------------------- */
 
-  private openDetails(): void {
-    if (!this.model) return;
+  /** False when there is nothing to open: no lamp read yet. */
+  openDetails(): boolean {
+    if (!this.model) return false;
     if (!this.dialog) {
       this.dialog = new VividDialog();
       this.dialog.addEventListener('vivid-dialog-close-request', () => this.dialog?.hide());
-      this.dialog.addEventListener('vivid-lamp-switched', () => {
-        this.switchedAt = Date.now();
-      });
+      this.dialog.addEventListener('vivid-lamp-switched', () => (this.switchedAt = Date.now()));
       this.dialog.addEventListener('vivid-more-info', ((
         event: CustomEvent<{ entityId: string }>,
       ) => {
@@ -687,6 +686,7 @@ export class VividLampGroup extends LitElement {
     this.renderDialogContent();
     this.dialog.show();
     void this.loadHistory();
+    return true;
   }
 
   /** Today's state changes of the lamps and energy of their power sensors. */

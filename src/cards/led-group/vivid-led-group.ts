@@ -316,24 +316,21 @@ export class VividLedGroup extends LitElement {
     }
   };
 
-  private readonly openDetails = (): void => {
-    if (!this.model?.detailsEnabled) {
-      if (this.model) openMoreInfo(this, this.model.entityId);
-      return;
-    }
+  /** False when there is nothing to open: no entity read yet. */
+  readonly openDetails = (): boolean => {
+    const model = this.model;
+    if (model && !model.detailsEnabled) openMoreInfo(this, model.entityId);
+    if (!model?.detailsEnabled) return !!model;
+    const hash = this.detailsHash;
     if (this.backPending) {
       // Still closing: opening now would be undone when the hash goes.
       this.reopenAfterBack = true;
-      return;
-    }
-    const hash = this.detailsHash;
-    if (hash && window.location.hash !== hash) {
+    } else if (hash && window.location.hash !== hash) {
       window.history.pushState(null, '', hash);
       this.pushedHash = true;
       window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
-      return;
-    }
-    this.showDetails();
+    } else this.showDetails();
+    return true;
   };
 
   private readonly closeDetails = (): void => {

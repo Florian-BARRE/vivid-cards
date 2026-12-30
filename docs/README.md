@@ -61,6 +61,12 @@ flow's `view: list`) and [`vivid-power-card`](cards/power.md).
 | [`vivid-climate-card`](cards/climate.md)         | One sensor and its history, with the comfort band              |
 | [`vivid-air-station-card`](cards/air-station.md) | An ESPHome air station: comfort, CO₂, its LED frame and screen |
 
+### Home
+
+| Card                                       | What it is for                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| [`vivid-house-3d-card`](cards/house-3d.md) | A 3D view of your home from a house package: tap the lights, watch the openings |
+
 ## Badges
 
 | Page                                       | Badges                                                         |
