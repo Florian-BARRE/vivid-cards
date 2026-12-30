@@ -1,7 +1,9 @@
 /**
  * In-memory Home Assistant of the 3D house preview: the made-up entities the
  * demonstration package names (two lights, a plug, a door and a window
- * sensor). Service calls switch them and publish a new `hass` snapshot.
+ * sensor), and the two groups Vivid Pilot would generate for the strip and
+ * the desk lamp, so a hold opens the details of their Vivid card; the floor
+ * lamp is unknown to it and opens Home Assistant's. Service calls switch them and publish a new `hass` snapshot.
  */
 import type { HassEntity, HomeAssistant } from '../src/core/hass-types';
 
@@ -13,13 +15,39 @@ interface Seed {
 const SEEDS: Record<string, Seed> = {
   'light.demo_wall_strip': {
     state: 'on',
-    attributes: { friendly_name: 'Wall strip', brightness: 200, rgb_color: [255, 150, 70] },
+    attributes: {
+      friendly_name: 'Wall strip',
+      brightness: 200,
+      rgb_color: [255, 150, 70],
+      color_mode: 'rgb',
+      supported_color_modes: ['rgb'],
+      effect_list: ['Solid', 'Rainbow', 'Fire'],
+      effect: 'Solid',
+    },
   },
   'light.demo_desk_lamp': { state: 'off', attributes: { friendly_name: 'Desk lamp' } },
   'switch.demo_floor_lamp': { state: 'on', attributes: { friendly_name: 'Floor lamp' } },
   'binary_sensor.demo_door': {
     state: 'off',
     attributes: { friendly_name: 'Door', device_class: 'door' },
+  },
+  'light.vivid_pilot_studio_led': {
+    state: 'on',
+    attributes: {
+      friendly_name: 'Studio LEDs',
+      vivid_pilot_node: 'studio__led',
+      vivid_pilot_kind: 'group',
+      entity_id: ['light.demo_wall_strip'],
+    },
+  },
+  'light.vivid_pilot_studio_light': {
+    state: 'off',
+    attributes: {
+      friendly_name: 'Studio lamps',
+      vivid_pilot_node: 'studio__light',
+      vivid_pilot_kind: 'group',
+      entity_id: ['light.demo_desk_lamp'],
+    },
   },
   'binary_sensor.demo_window': {
     state: 'on',

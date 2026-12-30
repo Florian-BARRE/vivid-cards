@@ -84,6 +84,18 @@ describe('HouseScene', () => {
     expect(hinge.rotation.y).toBeCloseTo((-75 * Math.PI) / 180);
   });
 
+  it('gives the drawn meshes that take a press, of one item or of all', async () => {
+    const scene = await HouseScene.load(demoHousePackage());
+    const stem = node(scene, 'desk-lamp-stem');
+    expect(scene.pressable('desk-lamp')).toContain(stem);
+    expect(scene.pressable('desk-lamp').every((mesh) => scene.itemOf(mesh) === 'desk-lamp')).toBe(
+      true,
+    );
+    expect(scene.pressable().length).toBeGreaterThan(scene.pressable('desk-lamp').length);
+    expect(scene.pressable().every((mesh) => scene.itemOf(mesh) !== null)).toBe(true);
+    expect(scene.pressable('unknown-item')).toEqual([]);
+  });
+
   it('hides the wall the camera stands behind', async () => {
     const scene = await HouseScene.load(demoHousePackage());
     expect(scene.lookFrom(node(scene, 'floor').position.clone().setZ(9))).toBe(true);

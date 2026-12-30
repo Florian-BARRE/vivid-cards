@@ -35,8 +35,9 @@ import {
   type ResolvedHouse3dCard,
 } from './config';
 import { HoldPress } from './hold-press';
+import { ItemDetails } from './item-details';
 import { itemChip, markerLayer, placeMarkers, stateText, type ItemHandlers } from './item-views';
-import { houseModel, itemAction, itemHoldAction, type HouseModel } from './model';
+import { houseModel, itemAction, itemDetailsCard, itemHoldAction, type HouseModel } from './model';
 import type { HouseManifest } from './package/house-manifest';
 import type { HouseViewer, ViewerFailureCategory } from './scene/house-viewer';
 import { house3dStyles } from './styles';
@@ -87,6 +88,9 @@ export class VividHouse3dCard extends LitElement {
   private watched: string[] = [];
   /** What the viewer last drew, so a render that changes nothing 3D draws nothing. */
   private drawn = '';
+  private readonly itemDetails = new ItemDetails(this, () =>
+    this.renderRoot.querySelector<HTMLElement>('.shelf'),
+  );
   private readonly items: ItemHandlers = {
     tap: (id) => this.tap(id),
     details: (id) => this.details(id),
@@ -128,6 +132,7 @@ export class VividHouse3dCard extends LitElement {
     // A browser only gives a few WebGL contexts: free this one with the card.
     this.loadCount += 1;
     this.closeViewer();
+    this.itemDetails.clear();
   }
 
   private closeViewer(): void {
@@ -230,9 +235,9 @@ export class VividHouse3dCard extends LitElement {
   private details(id: string): void {
     const item = this.model()?.items.find((candidate) => candidate.id === id);
     const action = item && itemHoldAction(item);
-    if (!action) return;
+    if (!action || !this.hass) return;
     haptic(this, 'heavy');
-    openMoreInfo(this, action.entity);
+    void this.itemDetails.open(this.hass, action.entity, itemDetailsCard(this.hass, item));
   }
 
   protected override shouldUpdate(changed: PropertyValues<this>): boolean {
@@ -251,18 +256,34 @@ export class VividHouse3dCard extends LitElement {
   }
 
   protected override updated(): void {
+    this.itemDetails.setHass(this.hass);
     const model = this.model();
     this.watched = model?.watched ?? [];
     if (!this.viewer || !this._config || !model) return;
-    this.viewer.setMarkers(this._config.markers);
     const setting = this._config.ambience;
     const ambience =
       setting === 'auto' ? (this.hass?.themes?.darkMode === false ? 'day' : 'evening') : setting;
+    this.viewer.setMarkers(this._config.markers, this.outlineColours(ambience === 'day'));
+    this.viewer.setPointed(this._hover);
     const drawn = JSON.stringify([ambience, model.items]);
     if (drawn === this.drawn) return;
     this.drawn = drawn;
     this.viewer.setAmbience(ambience);
     this.viewer.apply(model.items);
+  }
+
+  /**
+   * The colours of the 3D outlines: the theme's marker colour when it sets
+   * one, else dark by `day` and white in the evening; the focus colour.
+   */
+  private outlineColours(day: boolean): { every: string; pointed: string } {
+    const style = getComputedStyle(this);
+    const read = (name: string, fallback: string) =>
+      style.getPropertyValue(name).trim() || fallback;
+    return {
+      every: read('--vivid-card-marker-color', day ? '#37474f' : '#ffffff'),
+      pointed: read('--primary-color', '#03a9f4'),
+    };
   }
 
   protected override render() {
@@ -320,6 +341,7 @@ export class VividHouse3dCard extends LitElement {
             </div>`
           : nothing
       }
+      <div class="shelf" hidden></div>
     </ha-card>`;
   }
 }

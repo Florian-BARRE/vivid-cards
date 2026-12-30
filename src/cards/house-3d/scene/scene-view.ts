@@ -1,6 +1,7 @@
 /* ====== Code Summary ======
  * The 3D window: renderer, camera, mouse and finger controls, surrounding
- * light, sun, shadows and the glow of what shines. It knows nothing about
+ * light, sun, shadows and the glow of what shines; `outlines.ts` adds the
+ * lines around the objects it is told to mark. It knows nothing about
  * houses: it shows the model it is given. It draws a frame only when asked
  * (`render`), never in a loop of its own, and draws the shadows again only
  * after `invalidateShadows`.
@@ -39,6 +40,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import type { HouseBounds, HouseSun, HouseView } from '../package/house-manifest';
+import { Outlines, type OutlineColours } from './outlines';
 
 export type SceneAmbience = 'day' | 'evening';
 
@@ -111,6 +113,7 @@ export class SceneView {
   private readonly composer: EffectComposer;
   private readonly scene = new Scene();
   private readonly controls: OrbitControls;
+  private readonly outlines: Outlines;
   private readonly sky = new HemisphereLight('#ffffff', '#8a8378', 1);
   private readonly sun = new DirectionalLight('#fff1dc', 1);
   /** What the view adds around a model (the hidden ceiling). */
@@ -151,6 +154,8 @@ export class SceneView {
     this.composer.addPass(
       new UnrealBloomPass(new Vector2(1, 1), GLOW.strength, GLOW.radius, GLOW.threshold),
     );
+    // After the glow, so an outline stays a thin line and never shines.
+    this.outlines = new Outlines(this.composer, this.scene, this.camera);
     this.composer.addPass(new OutputPass());
 
     this.controls = new OrbitControls(this.camera, this.canvas);
@@ -241,6 +246,11 @@ export class SceneView {
 
   render(): void {
     this.composer.render();
+  }
+
+  /** Outlines `every` object thinly and the `pointed` ones strongly, from the next picture on. */
+  setOutlines(every: Object3D[], pointed: Object3D[], colours?: OutlineColours): void {
+    this.outlines.set(every, pointed, colours);
   }
 
   /** Frees the model, the listeners and the WebGL context. */

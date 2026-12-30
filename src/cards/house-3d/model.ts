@@ -8,6 +8,7 @@
 import { lightColor, rgbHex } from '../../core/color';
 import { domainOf } from '../../core/entities';
 import type { HomeAssistant, LightAttributes } from '../../core/hass-types';
+import { PilotIndex, parseNodeKey } from '../../core/pilot';
 import type { HouseManifest } from './package/house-manifest';
 
 export type ItemFamily = 'light' | 'opening';
@@ -110,4 +111,40 @@ export function itemHoldAction(item: ItemState): ItemAction | undefined {
   return itemAction(item)?.kind === 'toggle'
     ? { kind: 'more-info', entity: item.entity }
     : undefined;
+}
+
+/** The Vivid card whose details window suits a light, and the config that shows that light alone. */
+export interface DetailsCard {
+  tag: 'vivid-led-group' | 'vivid-lamp-group';
+  config: Record<string, unknown>;
+}
+
+/**
+ * The card whose details a hold on `item` opens: the LED group card for a
+ * light Vivid Pilot sorted as a LED strip, the lamp group card for one it
+ * sorted as a lamp. None for an entity Vivid Pilot does not know (Home
+ * Assistant's own details then), or for an item a hold does nothing on.
+ */
+export function itemDetailsCard(hass: HomeAssistant, item: ItemState): DetailsCard | undefined {
+  if (!itemHoldAction(item)) return undefined;
+  const index = PilotIndex.of(hass);
+  const categories = new Set(
+    index
+      .nodes()
+      .filter((node) => index.members(node).includes(item.entity))
+      .map((node) => parseNodeKey(node).category),
+  );
+  if (categories.has('led')) {
+    return {
+      tag: 'vivid-led-group',
+      config: { type: 'custom:vivid-led-group', entity: item.entity, details: { enabled: true } },
+    };
+  }
+  if (categories.has('light')) {
+    return {
+      tag: 'vivid-lamp-group',
+      config: { type: 'custom:vivid-lamp-group', entities: [item.entity] },
+    };
+  }
+  return undefined;
 }

@@ -15,6 +15,7 @@ import { PackageError, type PackageErrorCategory } from '../package/package-erro
 import { HouseScene, type SceneItemState } from './house-scene';
 import { ItemAnchors, type Marker } from './item-anchors';
 import { Picker, type PickerHandlers } from './picker';
+import type { OutlineColours } from './outlines';
 import { SceneView, type SceneAmbience } from './scene-view';
 
 /** Why the viewer shows nothing: a package failure, or a browser without WebGL. */
@@ -43,7 +44,7 @@ const MAX_STEP_SECONDS = 0.1;
 /** The picture rests this long before the markers hidden behind something are looked for. */
 const REST_MS = 150;
 
-export type { Marker };
+export type { Marker, OutlineColours };
 
 export class HouseViewer {
   private readonly picker: Picker;
@@ -53,6 +54,8 @@ export class HouseViewer {
   private disposed = false;
   private restTimer: ReturnType<typeof setTimeout> | undefined;
   private markersShown = true;
+  private pointed: string | undefined;
+  private outlineColours: OutlineColours | undefined;
 
   private constructor(
     private readonly view: SceneView,
@@ -111,12 +114,25 @@ export class HouseViewer {
     this.requestFrame();
   }
 
-  /** Whether the card draws the markers; when it does not, nothing is worked out for them. */
-  setMarkers(shown: boolean): void {
-    if (shown === this.markersShown) return;
+  /**
+   * Whether the items that take a press are marked (a ring from the card, an
+   * outline around the object here), and in which colours. When they are
+   * not, nothing is worked out for them.
+   */
+  setMarkers(shown: boolean, colours?: OutlineColours): void {
+    const same = shown === this.markersShown && colours?.every === this.outlineColours?.every;
+    if (same && colours?.pointed === this.outlineColours?.pointed) return;
     this.markersShown = shown;
+    this.outlineColours = colours;
     clearTimeout(this.restTimer);
-    if (shown) this.requestFrame();
+    this.requestFrame();
+  }
+
+  /** The item the pointer or the keyboard is on: its outline is the strong one. */
+  setPointed(id: string | undefined): void {
+    if (id === this.pointed) return;
+    this.pointed = id;
+    if (this.markersShown) this.requestFrame();
   }
 
   resetView(): void {
@@ -142,6 +158,12 @@ export class HouseViewer {
       const cut = this.scene.lookFrom(this.view.camera.position);
       // Shadows are drawn again only when a light or a door moved.
       if (moving || cut) this.view.invalidateShadows();
+      // After the cutaway: a wall it removed takes its door out of the outlines.
+      this.view.setOutlines(
+        this.markersShown ? this.scene.pressable() : [],
+        this.markersShown && this.pointed ? this.scene.pressable(this.pointed) : [],
+        this.outlineColours,
+      );
       this.view.render();
       this.placeMarkers(false);
       this.lastFrameAt = moving ? now : undefined;

@@ -34,6 +34,12 @@ export class VividHouse3dEditor extends LitElement {
       :host {
         display: block;
       }
+      .version {
+        margin-top: 12px;
+        color: var(--secondary-text-color);
+        font-size: 11px;
+        text-align: right;
+      }
       .error {
         margin-top: 8px;
         color: var(--error-color, #db4437);
@@ -99,7 +105,8 @@ export class VividHouse3dEditor extends LitElement {
           this.changed(event.detail.value);
         }}
       ></ha-form>
-      ${this._invalid ? html`<div class="error">${this._invalid}</div>` : nothing}`;
+      ${this._invalid ? html`<div class="error">${this._invalid}</div>` : nothing}
+      <div class="version">Vivid Cards ${__VIVID_VERSION__}</div>`;
   }
 }
 

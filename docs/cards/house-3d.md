@@ -46,7 +46,7 @@ made for your home. Without Home Assistant, `npm run dev` then
 | `name`     | the package's name | Title.                                                                                         |
 | `height`   | `360`              | Height of the 3D view in pixels (200 to 900).                                                  |
 | `ambience` | `auto`             | `day` (sun and shadows), `evening` (only the lights), or `auto`: day in a light theme.         |
-| `markers`  | `true`             | A ring on the view where each item takes a tap.                                                |
+| `markers`  | `true`             | An outline and a ring on the view where each item takes a tap.                                 |
 
 Every option is in the visual editor.
 
@@ -103,16 +103,27 @@ Assistant's backups.
 A **hold** is a long press with a finger or the mouse, or the secondary button
 of the mouse, on the item in the view or on its button in the list. With the
 keyboard, the list has a **Details** button beside each item a tap switches.
-The details are Home Assistant's own window: what you set there shows in the
-view at once, a light glows in the colour and at the brightness of its entity
-(a white light in the tint of its temperature).
 
-A small ring marks each item on the view, filled with the colour of a light
-that is on, so you see where a tap does something; pressing near a ring is
-enough. An item hidden behind a wall or a piece of furniture has no ring and
-takes no press, until you turn the view. The item under the pointer, or the one
-the keyboard is on in the list, has its ring and its button highlighted. Set
-`markers: false` to hide the rings.
+Which details open depends on the entity:
+
+- a light [Vivid Pilot](../guides/discovery.md) sorted as a **LED strip**
+  opens the window of the [LED group card](led-group.md): colour, saturation,
+  brightness, effect;
+- a light it sorted as a **lamp** opens the window of the
+  [lamp group card](lamp-group.md): brightness, colour, temperature;
+- any other entity (one Vivid Pilot does not know, a switch, a fan) opens Home
+  Assistant's own details.
+
+What you set there shows in the view at once: a light glows in the colour and
+at the brightness of its entity (a white light in the tint of its temperature).
+
+Each item that takes a press is **outlined** on the view, and a small ring
+marks it, filled with the colour of a light that is on; pressing near a ring is
+enough. An item hidden behind a wall or a piece of furniture has no ring, no
+outline and takes no press, until you turn the view. The item under the
+pointer, or the one the keyboard is on in the list, gets a thicker outline in
+the theme's main colour, and its ring and its button are highlighted. Set
+`markers: false` to hide the rings and the outlines.
 
 Every item is also a button in the list under the view, with its state: the
 card works with the keyboard and a screen reader, and stays usable on a browser

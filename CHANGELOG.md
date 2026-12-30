@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **3D house card, the Vivid details of a light**: holding a light Vivid Pilot
+  sorted as a LED strip or as a lamp opens the details window of the LED group
+  or the lamp group card (colour, saturation, brightness, effects) instead of
+  Home Assistant's; any other entity keeps Home Assistant's details.
+- **3D house card, outlines**: each item that takes a press is outlined on the
+  view, and the one under the pointer or the keyboard gets a thicker outline
+  in the theme's main colour. `markers: false` hides the outlines with the
+  rings.
+- **3D house card, version**: the visual editor shows the version of Vivid
+  Cards in use.
+
+### Fixed
+
+- **3D house card on iOS**: a long press on the view no longer selects it nor
+  opens the system's menu.
+
 ## [1.6.0-beta.2] - 2026-12-29
 
 ### Added

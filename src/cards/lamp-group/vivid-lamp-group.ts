@@ -668,7 +668,7 @@ export class VividLampGroup extends LitElement {
 
   /* --------------------------------- details -------------------------------- */
 
-  private openDetails(): void {
+  openDetails(): void {
     if (!this.model) return;
     if (!this.dialog) {
       this.dialog = new VividDialog();

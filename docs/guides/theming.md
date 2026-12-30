@@ -26,5 +26,5 @@ can be set in a theme:
 | `vivid-card-radius`       | `28px`  | Corner radius of dialogs.                       |
 | `vivid-card-tile-radius`  | `22px`  | Corner radius of tiles and panels.              |
 | `vivid-card-chip-height`  | `36px`  | Height of badges and controls (`30px` compact). |
-| `vivid-card-marker-color` | `#fff`  | Ring of the markers of the 3D house card.       |
+| `vivid-card-marker-color` | `#fff`  | Rings and outlines of the 3D house card.        |
 | `vivid-surface-color`     | theme   | Background of tiles, panels and badges.         |

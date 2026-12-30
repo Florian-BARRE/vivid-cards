@@ -49,6 +49,12 @@ that predate this rule are frozen, one by one, in
 and LED group cards, which share models and elements, and the room header,
 which reads the entity domains of the badges it hosts. The list only shrinks.
 
+A card that shows what another card owns asks for it by name, without an
+import: the 3D house card opens the details window of the LED group or the lamp
+group card by making their element (`document.createElement`) and calling its
+`openDetails()`, and falls back on Home Assistant's details when the element
+is not there.
+
 ## How a card works
 
 1. Home Assistant calls `setConfig(raw)`: `resolveConfig` applies the defaults

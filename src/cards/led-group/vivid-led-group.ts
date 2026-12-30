@@ -316,7 +316,7 @@ export class VividLedGroup extends LitElement {
     }
   };
 
-  private readonly openDetails = (): void => {
+  readonly openDetails = (): void => {
     if (!this.model?.detailsEnabled) {
       if (this.model) openMoreInfo(this, this.model.entityId);
       return;

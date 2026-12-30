@@ -1,12 +1,17 @@
 /* ====== Code Summary ======
  * Behaviour tests of the 3D house card model: what each item shows from the
  * states of Home Assistant (missing and unavailable entities included), the
- * entities watched, and what a tap does.
+ * entities watched, what a tap does, and which details a hold opens.
  */
 
 import { describe, expect, it } from 'vitest';
 import type { HassEntity, HomeAssistant } from '../../../src/core/hass-types';
-import { houseModel, itemAction, itemHoldAction } from '../../../src/cards/house-3d/model';
+import {
+  houseModel,
+  itemAction,
+  itemDetailsCard,
+  itemHoldAction,
+} from '../../../src/cards/house-3d/model';
 import { readManifest } from '../../../src/cards/house-3d/package/house-manifest';
 import { rawHouseManifest } from '../../support/fixtures/house-manifest';
 
@@ -173,5 +178,60 @@ describe('itemHoldAction', () => {
 
   it('does nothing for an item at rest', () => {
     expect(itemHoldAction(itemOf(hassWith({}), 'strip'))).toBeUndefined();
+  });
+});
+
+describe('itemDetailsCard', () => {
+  /** Vivid Pilot's group of `category`, with `members`. */
+  function group(category: string, members: string[]): [string, Record<string, unknown>] {
+    return [
+      'on',
+      { vivid_pilot_node: `den__${category}`, vivid_pilot_kind: 'group', entity_id: members },
+    ];
+  }
+
+  it('opens the LED group card for a light Vivid Pilot sorted as a LED strip', () => {
+    const hass = hassWith({
+      'light.test_strip': ['on'],
+      'light.any_name': group('led', ['light.test_strip']),
+    });
+    expect(itemDetailsCard(hass, itemOf(hass, 'strip'))).toEqual({
+      tag: 'vivid-led-group',
+      config: {
+        type: 'custom:vivid-led-group',
+        entity: 'light.test_strip',
+        details: { enabled: true },
+      },
+    });
+  });
+
+  it('opens the lamp group card for a light Vivid Pilot sorted as a lamp', () => {
+    const hass = hassWith({
+      'light.test_strip': ['off'],
+      'light.any_name': group('light', ['light.other', 'light.test_strip']),
+    });
+    expect(itemDetailsCard(hass, itemOf(hass, 'strip'))).toEqual({
+      tag: 'vivid-lamp-group',
+      config: { type: 'custom:vivid-lamp-group', entities: ['light.test_strip'] },
+    });
+  });
+
+  it('leaves an entity Vivid Pilot does not know to Home Assistant', () => {
+    const hass = hassWith({
+      'light.test_strip': ['on'],
+      'switch.test_plug': ['on'],
+      'light.any_name': group('led', ['light.other']),
+    });
+    expect(itemDetailsCard(hass, itemOf(hass, 'strip'))).toBeUndefined();
+    expect(itemDetailsCard(hass, itemOf(hass, 'plug'))).toBeUndefined();
+  });
+
+  it('opens nothing where a hold does nothing', () => {
+    const hass = hassWith({
+      'binary_sensor.test_door': ['off'],
+      'light.any_name': group('led', ['light.test_strip', 'binary_sensor.test_door']),
+    });
+    expect(itemDetailsCard(hass, itemOf(hass, 'door'))).toBeUndefined();
+    expect(itemDetailsCard(hass, itemOf(hass, 'strip'))).toBeUndefined();
   });
 });

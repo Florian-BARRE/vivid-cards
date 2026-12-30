@@ -58,6 +58,14 @@ export const house3dStyles: CSSResultGroup = [
       overflow: hidden;
       background: var(--vivid-layer-2);
     }
+    .stage,
+    .canvas {
+      /* A press held on the view is ours: no text selected, no loupe, no menu of the phone. */
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
     .canvas {
       position: absolute;
       inset: 0;
@@ -67,6 +75,8 @@ export const house3dStyles: CSSResultGroup = [
       width: 100%;
       height: 100%;
       outline: none;
+      /* A finger on the view turns it: the page neither scrolls nor zooms under it. */
+      touch-action: none;
     }
     .canvas.pointing {
       cursor: pointer;
@@ -170,6 +180,7 @@ export const house3dStyles: CSSResultGroup = [
       font-size: inherit;
       /* A hold is ours: the phone neither selects the text nor opens its menu. */
       -webkit-touch-callout: none;
+      -webkit-user-select: none;
       user-select: none;
     }
     .chip.split .item {

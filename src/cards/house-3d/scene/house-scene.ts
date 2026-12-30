@@ -5,11 +5,11 @@
  * item then only shows in the list under the view.
  */
 
-import { LoadingManager, type Object3D, type Vector3 } from 'three';
+import { LoadingManager, type Mesh, type Object3D, type Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { HousePackage } from '../package/house-package';
 import { PackageError } from '../package/package-error';
-import { Cutaway } from './cutaway';
+import { Cutaway, isDrawn } from './cutaway';
 import { shareLamps } from './lamp-budget';
 import { LightFixture } from './light-fixture';
 import { OpeningFixture } from './opening-fixture';
@@ -38,6 +38,8 @@ export class HouseScene {
   private readonly openings = new Map<string, OpeningFixture>();
   /** Node name -> id of the item a click on it reaches. */
   private readonly clickable = new Map<string, string>();
+  /** Item id -> the meshes of the nodes that take its press. */
+  private readonly meshes = new Map<string, Mesh[]>();
   private readonly cutaway: Cutaway;
 
   private constructor(model: Object3D, housePackage: HousePackage) {
@@ -50,6 +52,14 @@ export class HouseScene {
     for (const opening of housePackage.manifest.openings) {
       this.openings.set(opening.id, new OpeningFixture(opening, model));
       for (const part of opening.parts) this.clickable.set(part.node, opening.id);
+    }
+    for (const [name, id] of this.clickable) {
+      const meshes = this.meshes.get(id) ?? [];
+      model.getObjectByName(name)?.traverse((object) => {
+        const mesh = object as Mesh;
+        if (mesh.isMesh && !meshes.includes(mesh)) meshes.push(mesh);
+      });
+      this.meshes.set(id, meshes);
     }
   }
 
@@ -78,6 +88,16 @@ export class HouseScene {
       if (id) return id;
     }
     return null;
+  }
+
+  /**
+   * The drawn meshes that take a press, of one item or of all of them: what
+   * the view outlines. A part the cutaway removed from the picture is left out.
+   */
+  pressable(id?: string): Mesh[] {
+    const meshes =
+      id === undefined ? [...this.meshes.values()].flat() : (this.meshes.get(id) ?? []);
+    return meshes.filter((mesh) => isDrawn(mesh));
   }
 
   /** Applies the states; `immediate` skips fades and swings. */
